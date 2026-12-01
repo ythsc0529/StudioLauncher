@@ -11,3 +11,4 @@ artifacts/
 *.p12
 keystore.properties
 AI_GUIDE.md
+.netlify/

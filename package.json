@@ -1,11 +1,14 @@
 {
   "name": "suibian-studio-launcher",
   "productName": "隨便你工作室",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "隨便你工作室 Windows 遊戲啟動器",
   "author": "隨便你工作室",
-  "repository": { "type": "git", "url": "https://github.com/ythsc0529/StudioLauncher.git" },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ythsc0529/StudioLauncher.git"
+  },
   "main": "main.cjs",
   "scripts": {
     "start": "node scripts/dev.cjs",
@@ -13,7 +16,8 @@
     "prepare:runtime": "node scripts/prepare-runtime.cjs",
     "prepare:game": "node scripts/build-game.cjs",
     "pack": "node scripts/prepare-runtime.cjs && electron-builder --dir --win --x64 --publish never",
-    "dist": "node scripts/prepare-runtime.cjs && electron-builder --win nsis --x64 --publish never"
+    "dist": "node scripts/prepare-runtime.cjs && electron-builder --win nsis --x64 --publish never",
+    "build:site": "node scripts/build-site.cjs"
   },
   "dependencies": {
     "electron-updater": "^6.8.3"

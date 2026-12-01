@@ -23,6 +23,11 @@ window.STUDIO_PREVIEW=true;
 })();
 </script>`;
 function desktopPreview(req, res, url) {
+    if (url.pathname === '/preview/download.html') {
+        const version = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../package.json'), 'utf8')).version;
+        const html = fs.readFileSync(path.resolve(__dirname, '../web/index.html'), 'utf8').replaceAll('{{VERSION}}', version).replace('<head>', '<head><base href="/desktop-ui/">');
+        res.setHeader('Content-Type', types['.html']); res.setHeader('Cache-Control', 'no-store'); res.end(html); return true;
+    }
     if (url.pathname === '/preview/launcher.html' || url.pathname === '/preview/launcher-intro.html') {
         const intro = url.pathname.includes('intro');
         const query = new URLSearchParams(url.searchParams); query.delete('mobile');

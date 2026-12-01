@@ -60,3 +60,13 @@ node preview/server.cjs
 - /preview/launcher-intro.html（可加 ?mobile）：完整片頭與逐分鏡檢查。
 
 預覽不進行真實 Google 登入，下載為假資料，不讀寫玩家進度。preview/ 不包含在 Windows 套件。先前已檢查 1280px 桌面與 390px 排版，以及 Windows 原生開發版下載、驗證 185 個遊戲檔案並進入遊戲首次政策畫面的流程；未代替玩家接受政策或操作真實帳號。
+
+## 0.1.1 公開測試發布準備
+
+已準備獨立下載站 https://suibian-studio-launcher.netlify.app，網址設定與 netlify.toml 已加入來源；目前尚未上傳站台內容或建立 GitHub Release。
+
+本機執行 npm run build:site -- --source <霓虹牌 checkout>，會產生 artifacts/site/，只包含登入回傳頁、下載入口與 manifest 白名單的遊戲檔案；不會包含指南、金鑰、node_modules 或玩家資料。遊戲檔案維持原始位元組，不進行 HTML 美化或內容轉換，以符合 SHA-256 驗證。
+
+原霓虹牌網站只需要 _redirects 的登入頁轉送與遊戲端桌面接線，啟動器程式不放回原倉庫。新 Netlify 專案尚未連接 Git 自動部署；第一次發布透過 CLI 上傳本機產物，.netlify/ 已加入忽略清單。
+
+2026-12-01：自動核准審查拒絕了公開 Netlify 檔案上傳，要求使用者明確同意發布檔案及目的地。本機產物與測試可繼續；實際發布等待該同意，不能把準備完成記為上線。
