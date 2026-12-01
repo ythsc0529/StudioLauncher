@@ -1,0 +1,13 @@
+node_modules/
+artifacts/
+.dev-data/
+*.log
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+*.pfx
+*.p12
+keystore.properties
+AI_GUIDE.md

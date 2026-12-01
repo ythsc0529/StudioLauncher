@@ -1,0 +1,71 @@
+{
+  "name": "suibian-studio-launcher",
+  "productName": "隨便你工作室",
+  "version": "0.1.0",
+  "private": true,
+  "description": "隨便你工作室 Windows 遊戲啟動器",
+  "author": "隨便你工作室",
+  "repository": { "type": "git", "url": "https://github.com/ythsc0529/StudioLauncher.git" },
+  "main": "main.cjs",
+  "scripts": {
+    "start": "node scripts/dev.cjs",
+    "test": "node --test tests/*.test.cjs",
+    "prepare:runtime": "node scripts/prepare-runtime.cjs",
+    "prepare:game": "node scripts/build-game.cjs",
+    "pack": "node scripts/prepare-runtime.cjs && electron-builder --dir --win --x64 --publish never",
+    "dist": "node scripts/prepare-runtime.cjs && electron-builder --win nsis --x64 --publish never"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.3"
+  },
+  "devDependencies": {
+    "electron": "41.3.0",
+    "electron-builder": "26.8.1",
+    "firebase": "9.23.0"
+  },
+  "build": {
+    "appId": "studio.suibian.launcher",
+    "productName": "隨便你工作室",
+    "directories": {
+      "output": "artifacts/windows"
+    },
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "lib/**",
+      "config/**",
+      "ui/**",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "artifacts/runtime",
+        "to": "runtime"
+      }
+    ],
+    "asar": true,
+    "win": {
+      "target": "nsis",
+      "icon": "ui/studio.png",
+      "artifactName": "SuibianStudio-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "隨便你工作室",
+      "installerLanguages": [
+        "zh_TW"
+      ],
+      "language": "1028"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "ythsc0529",
+        "repo": "StudioLauncher"
+      }
+    ]
+  }
+}

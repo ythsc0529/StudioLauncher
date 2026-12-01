@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>隨便你工作室 · 遊戲啟動器</title><link rel="stylesheet" href="launcher.css"><script src="art.js" defer></script><script src="launcher.js" defer></script></head>
+<body>
+<section class="welcome-screen" id="welcomeScreen" aria-labelledby="welcomeTitle">
+  <div class="welcome-art" id="welcomeArt" aria-hidden="true"><span class="welcome-caption">你的下一場冒險，從這裡開始。</span></div>
+  <div class="welcome-content"><img class="welcome-logo" src="studio.png" alt="隨便你工作室"><span class="eyebrow">歡迎來到隨便你工作室</span><h1 id="welcomeTitle">先登入，<br>再開啟你的冒險。</h1><p class="welcome-description">使用原本的 Google 帳號，<br>讓啟動器與霓虹牌接續同一份遊戲進度。</p>
+    <ol class="welcome-steps"><li><strong>登入你的帳號</strong><span>在系統瀏覽器完成 Google 登入。</span></li><li><strong>挑選你的遊戲</strong><span>下載、更新與啟動，都在遊戲庫完成。</span></li><li><strong>接續每一局</strong><span>進入霓虹牌時，自動使用同一個帳號。</span></li></ol>
+    <p id="welcomeStatus" class="welcome-status" role="status">正在確認登入狀態…</p>
+    <button id="welcomeLogin" class="primary-action" type="button" disabled>正在確認帳號…</button><button id="welcomeCancel" class="text-button" type="button" hidden>取消等待</button><button id="retryAuth" class="text-button" type="button" hidden>重試帳號連線</button><p class="welcome-footnote">登入後，之後開啟啟動器會自動接續。</p>
+  </div>
+</section>
+<div class="launcher-shell" id="launcherShell" hidden inert>
+<aside class="sidebar">
+  <a class="brand" href="#library" aria-label="隨便你工作室遊戲庫"><img src="studio.png" alt="隨便你工作室"><span>隨便你工作室<small>遊戲啟動器</small></span></a>
+  <span class="section-label">你的下一場冒險</span>
+  <nav aria-label="主要導覽"><button class="nav-item selected" data-view="library"><span class="nav-icon">▦</span>遊戲庫</button><button class="nav-item" data-view="downloads"><span class="nav-icon">↓</span>下載管理<span id="downloadBadge" class="nav-badge" hidden>1</span></button><button class="nav-item" data-view="settings"><span class="nav-icon">⚙</span>設定</button></nav>
+  <div class="sidebar-caption"><span class="mini-card">N</span><strong>每一張牌，<br>都是下一話。</strong><span>隨便你工作室出品</span></div>
+  <div class="account"><span class="account-avatar" id="avatar">?</span><div><strong id="accountName">尚未登入</strong><small id="accountDetail">登入後接續遊戲進度</small></div><button id="accountButton" type="button">登入</button></div>
+</aside>
+<main>
+<header class="topbar"><div><span class="eyebrow">隨便你工作室</span><h1 id="pageTitle" tabindex="-1">遊戲庫<span class="count">02</span></h1></div><div class="edition"><span>WINDOWS EDITION</span><strong>把下一場，打成名場面。</strong></div></header>
+<section id="libraryView" class="view">
+  <div class="library-meta"><span>全部遊戲 <b>02</b></span><span class="studio-note">原創遊戲 · 持續更新</span></div>
+  <div class="library-intro"><h2>挑一本，開啟你的冒險。</h2><p>隨便你工作室的遊戲，都收錄在這裡。</p></div>
+  <div class="game-library-grid">
+    <article class="library-entry"><button class="library-game" id="openNeoncard" type="button" aria-label="查看霓虹牌">
+      <span class="catalog-art" id="neoncardCover"><span class="catalog-label">卡牌策略 / 漫畫對戰</span><span class="catalog-title">霓虹牌<small>NEON CARD</small></span></span>
+      <span class="catalog-information"><span class="catalog-heading"><strong>霓虹牌</strong><span class="catalog-status" id="neoncardLibraryStatus">可下載</span></span><span class="catalog-description">抽出你的下一手，讓這一局成為名場面。</span><span class="catalog-entry">查看遊戲</span></span>
+    </button></article>
+    <article class="library-entry"><button class="library-game" id="openRpg" type="button" aria-label="查看無盡RPG">
+      <span class="catalog-art catalog-rpg" id="rpgCover"><span class="catalog-label">RPG / 開發中</span><span class="catalog-title">無盡RPG<small>ENDLESS RPG</small></span><span class="testing-stamp">內部<br>測試</span></span>
+      <span class="catalog-information"><span class="catalog-heading"><strong>無盡RPG</strong><span class="catalog-status testing-status">內部測試中</span></span><span class="catalog-description">正在內部測試階段，目前尚未開放下載。</span><span class="catalog-entry">查看開發狀態</span></span>
+    </button></article>
+  </div>
+</section>
+<section id="neoncardView" class="view" hidden>
+  <div class="detail-navigation"><button class="back-library" type="button">返回遊戲庫</button><span>遊戲庫 / 霓虹牌</span></div>
+  <article class="game-spread">
+    <div class="hero-art" id="heroArt" aria-label="霓虹牌漫畫封面：雙方在牌桌前對峙，卡牌劃破分格">
+      <span class="cover-label">隨便你工作室 原創卡牌對戰</span><div class="cover-title"><span>每一手，</span><span>都能翻盤。</span><p>NEON CARD / 霓虹牌</p></div><span class="cover-seal">對決<br>開幕</span>
+    </div>
+    <div class="game-details"><div class="game-kicker">卡牌策略 / 漫畫對戰</div><h2>霓虹牌<span>NEON CARD</span></h2><p class="game-description">抽出你的下一手，<br>讓這一局成為名場面。</p><div class="game-tags"><span>策略構築</span><span>線上對戰</span><span>劇情編年史</span></div>
+      <div class="install-meta"><span id="gameStatus">正在連接更新站…</span><span id="gameVersion">—</span></div>
+      <div class="download-progress" id="inlineProgress" hidden><progress id="progressBar" max="100" value="0" aria-label="遊戲下載進度"></progress><div><span id="progressText">準備下載</span><button id="pauseButton" type="button">暫停</button></div></div>
+      <button id="primaryAction" class="primary-action" type="button" disabled>載入中<span>準備下一場對決</span></button>
+      <div class="game-tools"><button id="checkButton" type="button">檢查更新</button><button id="gameMenuButton" type="button" aria-expanded="false" aria-controls="gameMenu">管理遊戲 ⋯</button></div>
+      <div id="gameMenu" class="game-menu" hidden><button id="verifyButton">驗證並修復檔案</button><button id="folderButton">開啟安裝資料夾</button><button id="uninstallButton">解除安裝</button></div>
+    </div>
+  </article>
+  <section class="news-section"><div class="news-heading"><h3>更新通信</h3><span>來自開發現場</span></div><div class="news-grid"><article class="release-note"><span class="news-label">版本情報</span><h4 id="releaseTitle">下一話，持續更新中。</h4><ul id="releaseNotes"><li>連接更新站後，這裡會顯示最新版本內容。</li></ul></article><article class="studio-card"><span class="news-label">隨便你工作室</span><h4>故事還在繼續。</h4><p>這裡收錄我們的遊戲，<br>下一段冒險，也從這裡出發。</p><span class="studio-signature">隨便你 / STUDIO</span></article></div></section>
+</section>
+<section id="rpgView" class="view" hidden>
+  <div class="detail-navigation"><button class="back-library" type="button">返回遊戲庫</button><span>遊戲庫 / 無盡RPG</span></div>
+  <article class="game-spread rpg-spread">
+    <div class="hero-art rpg-hero" id="rpgHero" aria-label="無盡RPG開發中概念封面：冒險者面向遠方的高塔與山巒"><span class="cover-label">隨便你工作室 / 開發中</span><div class="cover-title"><span>無盡RPG</span><p>ENDLESS RPG</p></div><span class="testing-stamp">內部<br>測試</span></div>
+    <div class="game-details"><div class="game-kicker">RPG / 開發中作品</div><h2>無盡RPG<span>ENDLESS RPG</span></h2><p class="game-description">這段冒險，正在準備中。</p><div class="testing-notice"><span class="news-label">開發狀態</span><h3>目前無法下載</h3><p>遊戲還在內部測試階段，<br>尚未開放下載。</p></div><button class="primary-action unavailable-action" type="button" disabled>目前無法下載<span>內部測試中</span></button></div>
+  </article>
+</section>
+<section id="downloadsView" class="view" hidden><div class="paper-panel"><span class="eyebrow">下載管理</span><h2>為下一場做好準備。</h2><div id="downloadSummary">目前沒有進行中的下載。</div><button class="secondary-action" id="backToGame">返回霓虹牌</button><p class="muted">已下載並驗證的檔案會保留。暫停後可繼續；遊戲執行中下載的更新會在關閉遊戲後套用。</p></div></section>
+<section id="settingsView" class="view" hidden><div class="paper-panel"><span class="eyebrow">設定</span><h2>你的遊戲基地。</h2><div class="setting-row"><div><strong>遊戲安裝位置</strong><p id="libraryPath">讀取中</p></div><button id="chooseLibrary" class="secondary-action">選擇位置</button></div><div class="setting-row"><div><strong>啟動器版本 <span id="launcherVersion">0.1.0</span></strong><p id="launcherUpdateStatus">遊戲更新與啟動器更新分開管理。</p></div><button id="launcherUpdateButton" class="secondary-action">檢查啟動器更新</button></div><div class="setting-row"><div><strong>漫畫啟動片頭</strong><p>每次開啟霓虹牌，完整播放漫畫序章。</p></div><button id="replayIntro" class="secondary-action">觀看片頭</button></div></div></section>
+<footer><span>隨便你工作室 · 讓每一場都有故事。</span><span id="connectionStatus">正在連線</span></footer>
+</main></div>
+<div id="toast" class="toast" role="status" hidden></div>
+<dialog id="loginDialog"><form method="dialog"><button class="dialog-close" aria-label="關閉">×</button></form><span class="eyebrow">隨便你工作室</span><h2>同一個帳號，<br>接續你的每一局。</h2><p id="loginStatus">使用原本的 Google 帳號，啟動霓虹牌時會自動登入。</p><button id="googleLogin" class="primary-action">使用 Google 登入</button><button id="cancelLogin" class="text-button" hidden>取消等待</button></dialog>
+<script src="shared/firebase-app-compat.js" defer></script><script src="shared/firebase-auth-compat.js" defer></script><script src="shared/auth.js" defer></script>
+</body></html>
