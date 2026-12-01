@@ -19,7 +19,7 @@ npm test
 npm run dist
 ```
 
-啟動器本身不需要旁邊存在霓虹牌專案。start 與 dist 只準備本專案的登入 SDK 與介面；安裝程式不內含遊戲。產物位於 artifacts/windows/，包含 SuibianStudio-Setup-0.1.0.exe、latest.yml 與 blockmap。未提供 Windows 簽章憑證時為未簽章測試版，建置不會自動上傳或發布。
+啟動器本身不需要旁邊存在霓虹牌專案。start 與 dist 只準備本專案的登入 SDK 與介面；安裝程式不內含遊戲。產物位於 artifacts/windows/，包含對應版本的 SuibianStudio-Setup 安裝程式、latest.yml 與 blockmap。未提供 Windows 簽章憑證時為未簽章測試版，建置不會自動上傳或發布。
 
 新版 npm 如果略過 Electron 安裝腳本，可執行 `npm install-scripts approve electron`，再執行 `npm rebuild electron`。需要 Windows 系統信任憑證的環境，可設定 `$env:NODE_USE_SYSTEM_CA='1'`，不關閉 TLS 驗證。本機有已準備的 Windows 工具快取時，可設定 `$env:ELECTRON_BUILDER_CACHE=(Join-Path (Get-Location) 'artifacts/build-cache')` 後建置，避免舊版建置工具內 macOS 符號連結在 Windows 上的權限問題。
 
@@ -43,7 +43,7 @@ npm start -- --source C:\path\to\neoncard-main
 - 將 artifacts/web/ 部署至 config/distribution.json 的 loginUrl 所在站點。預設沿用已規劃的 https://uptocard.netlify.app/desktop-login.html；若更換網域，也需在 Firebase Authentication 授權網域中登記。登入頁來源屬於這個倉庫，不提交到霓虹牌倉庫。
 - Google 登入在系統瀏覽器完成，以一次性 nonce 與隨機 loopback 埠回傳憑證，再由 Firebase 驗證。憑證只留在記憶體，不放在網址、日誌或版本庫。瀏覽器若詢問本機網路存取，需要玩家允許才能回傳。
 - 啟動器自身更新從 StudioLauncher 的 GitHub Releases 讀取；遊戲更新依另外的遊戲 manifest 下載。dist 使用 --publish never，不會自動建立 Release。
-- 正式登入回傳頁與遊戲下載站尚待部署；真實 Google 登入、跨視窗帳號恢復、遠端遊戲更新及啟動器自身更新必須部署後再驗證，不能把本機預覽當成已上線。
+- 登入回傳頁與遊戲下載 feed 已於 2026-12-01 上線；公開遊戲下載已通過完整驗證。真實 Google 登入、跨視窗帳號恢復及啟動器自身更新仍須實測，不能把頁面上線當成登入成功。
 
 ## 本機視覺驗證
 
@@ -61,12 +61,16 @@ node preview/server.cjs
 
 預覽不進行真實 Google 登入，下載為假資料，不讀寫玩家進度。preview/ 不包含在 Windows 套件。先前已檢查 1280px 桌面與 390px 排版，以及 Windows 原生開發版下載、驗證 185 個遊戲檔案並進入遊戲首次政策畫面的流程；未代替玩家接受政策或操作真實帳號。
 
-## 0.1.1 公開測試發布準備
+## 0.1.1 登入與遊戲 feed 發布狀態
 
-已準備獨立下載站 https://suibian-studio-launcher.netlify.app，網址設定與 netlify.toml 已加入來源；目前尚未上傳站台內容或建立 GitHub Release。
+獨立服務 https://suibian-studio-launcher.netlify.app 已發布登入回傳資源與霓虹牌 feed；根路徑沒有安裝檔下載首頁。安裝檔將由之後的遊戲官網提供，目前沒有 GitHub Release。
 
-本機執行 npm run build:site -- --source <霓虹牌 checkout>，會產生 artifacts/site/，只包含登入回傳頁、下載入口與 manifest 白名單的遊戲檔案；不會包含指南、金鑰、node_modules 或玩家資料。遊戲檔案維持原始位元組，不進行 HTML 美化或內容轉換，以符合 SHA-256 驗證。
+本機執行 npm run build:site -- --source <霓虹牌 checkout>，會產生 artifacts/site/，只包含登入回傳頁與 manifest 白名單的遊戲檔案；不會包含指南、金鑰、node_modules 或玩家資料。遊戲檔案維持原始位元組，不進行 HTML 美化或內容轉換，以符合 SHA-256 驗證。
 
-原霓虹牌網站只需要 _redirects 的登入頁轉送與遊戲端桌面接線，啟動器程式不放回原倉庫。新 Netlify 專案尚未連接 Git 自動部署；第一次發布透過 CLI 上傳本機產物，.netlify/ 已加入忽略清單。
+原霓虹牌網站只需要 _redirects 的登入頁轉送與遊戲端桌面接線，啟動器程式不放回原倉庫。新 Netlify 專案尚未連接 Git 自動部署；本次透過 CLI 上傳本機產物，.netlify/ 已加入忽略清單。
 
-2026-12-01：自動核准審查拒絕了公開 Netlify 檔案上傳，要求使用者明確同意發布檔案及目的地。本機產物與測試可繼續；實際發布等待該同意，不能把準備完成記為上線。
+2026-12-01：最初的公開上傳遭自動核准審查擋下，使用者之後已明確同意登入頁與遊戲 feed 公開發布；本次已依該縮小範圍完成部署。
+
+2026-12-01 使用者已同意公開發布登入回傳頁與遊戲下載 feed；安裝檔下載入口由之後的遊戲官網提供，本次不部署 web/index.html、不上傳 Windows 安裝檔，也不建立 GitHub Release。
+
+發布編號、線上驗證結果與仍待實測的登入項目，見 docs/publication-2026-12-01.md。

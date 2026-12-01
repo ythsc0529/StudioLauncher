@@ -37,9 +37,8 @@ async function buildSite(source) {
         await fs.copyFile(path.join(root, 'artifacts/feed', relative), destination);
     }
     const version = JSON.parse(await fs.readFile(path.join(root, 'package.json'), 'utf8')).version;
-    const landing = (await fs.readFile(path.join(root, 'web/index.html'), 'utf8')).replaceAll('{{VERSION}}', version);
-    await fs.writeFile(path.join(site, 'index.html'), landing);
-    await fs.copyFile(path.join(root, 'ui/studio.png'), path.join(site, 'studio.png'));
+    // Installer distribution belongs to the future official website.
+    // This site publishes authentication callbacks and the game feed only.
     await fs.copyFile(path.join(root, 'web/_headers'), path.join(site, '_headers'));
     console.log('下載站已準備：啟動器 ' + version + '，霓虹牌 ' + catalog.games[0].version + '。');
 }
