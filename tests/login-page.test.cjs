@@ -53,3 +53,11 @@ test('a rejected launcher callback cannot display login success', async () => {
     assert.equal(elements.login.hidden, false);
     assert.match(elements.status.textContent, /啟動器未接受登入/);
 });
+
+test('login HTML avoids the URL previously cached by old game workers and requests a worker update', () => {
+    const html = fs.readFileSync(path.resolve(__dirname, '../web/desktop-login.html'), 'utf8');
+    assert.match(html, /src="desktop-login\.js\?v=20261201-compat2"/);
+    assert.match(html, /src="launcher-auth\.js\?v=20261201-compat2"/);
+    assert.match(html, /registration\?\.update\(\)/);
+    assert.doesNotMatch(html, /\.unregister\(|caches\.delete\(/);
+});

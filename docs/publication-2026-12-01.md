@@ -30,3 +30,14 @@ User 回報選完 Google 帳號後固定出現「未取得登入憑證」。原�
 - 新增三項實際執行登入頁腳本的回歸測試，使用真正的 compat SDK 建立虛構 Google 憑證，並送入 browserLogin 一次性 loopback 端點；另外檢查缺憑證與端點拒絕時不會假成功。修正前可重現失敗，修正後全套 17 測試通過。
 - Netlify 部署 6b0ee3e4cd5de38b873a7146 已完成；兩個正式網域的 desktop-login.js 都與修正版逐位元組一致，Cache-Control: no-store。
 - 只更新網頁端，現有 0.1.0／0.1.1 啟動器無須重裝；需關閉舊登入分頁，從啟動器重新發起登入。未代替 User 實際登入 Google，瀏覽器本機網路權限與實際帳號接續仍以 User 實測為準。
+
+## 同日第二次登入修正：舊遊戲 Service Worker
+
+User F12 顯示 sw.js 攔截 desktop-login.html，且離線 fallback 回傳 undefined 導致 Failed to convert value to Response。原遊戲 worker 的 cache-first 也會保留未版本化的 desktop-login.js，即使 HTTP 回應 no-store，手動 Cache API 仍會保存舊腳本。
+
+- 登入頁改載 desktop-login.js?v=20261201-compat2 與 launcher-auth.js?v=20261201-compat2，讓已運作的舊 worker 不會命中先前未版本化的腳本快取。登入頁會請既有註冊檢查更新，沒有解除原遊戲 worker 或清除玩家資料。
+- 原遊戲 sw.js 排除登入頁、登入腳本、桌面遊戲 feed 與非 GET 請求。Network-first 失敗且無快取時回傳 Response.error()，避免 respondWith 收到 undefined；sw.js 回應 no-cache。原遊戲提交 7679024，自動部署 6b0ee65202fca6971b555dab ready。
+- 實際在本機4175／IAB註冊舊 worker，預放第一版 desktop-login.js，再開新版頁面；使用真正 compat SDK 及虛構 Google 憑證，桌面與390px都成功送達隔離端點並顯示完成。測試 worker 與本機測試快取已移除，4175 已恢復原預覽服務，測試頁只在忽略的 artifacts/，不進入公開服務。
+- 順便修正390px登入卡片的水平溢出，桌面寬度維持相同。啟動器18項、原遊戲125項測試通過；兩邊語法及diff檢查通過。
+- 登入服務部署 6b0ee65cf6e823ef454c44d1 已完成；正式 uptocard 的 HTML 包含版本化資源、新JS與本機來源完全一致，新SW排除規則與no-cache也已驗證。
+- 新登入腳本只記錄診斷版號及hasCredential/hasGoogleIdToken/hasGoogleAccessToken三個布林值，不記錄任何憑證或帳號。若User仍失敗，可用該資訊區分舊快取與Google僅回傳access token的情況；目前未操作真實Google帳號，不宣稱真實端到端登入成功。

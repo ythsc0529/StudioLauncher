@@ -24,6 +24,8 @@
             const result = await AuthManager.signInWithGoogle();
             // Firebase compat signInWithPopup returns its OAuth credential directly.
             const credential = result?.credential;
+            // Log shape only, never OAuth tokens or user identifiers.
+            console.info('[StudioLauncher login 20261201-compat2]', { hasCredential: Boolean(credential), hasGoogleIdToken: Boolean(credential?.idToken), hasGoogleAccessToken: Boolean(credential?.accessToken) });
             if (!credential?.idToken) throw new Error('未取得登入憑證，請重新選擇帳號。');
             await send({ idToken: credential.idToken });
             status.textContent = '帳號驗證完成！請回到隨便你工作室啟動器，可以關閉此分頁。';
