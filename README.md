@@ -74,3 +74,5 @@ node preview/server.cjs
 2026-12-01 使用者已同意公開發布登入回傳頁與遊戲下載 feed；安裝檔下載入口由之後的遊戲官網提供，本次不部署 web/index.html、不上傳 Windows 安裝檔，也不建立 GitHub Release。
 
 發布編號、線上驗證結果與仍待實測的登入項目，見 docs/publication-2026-12-01.md。
+
+2026-12-01 登入熱修已部署：修正 compat SDK 的 Google credential 讀取方式，新增使用真實 SDK 與隔離回傳端點的回歸測試（全套 17 項通過）。玩家關閉舊登入分頁後從啟動器重試即可，無須重裝。

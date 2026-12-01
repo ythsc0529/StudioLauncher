@@ -22,7 +22,8 @@
         status.textContent = '正在等待 Google 帳號驗證…';
         try {
             const result = await AuthManager.signInWithGoogle();
-            const credential = firebase.auth.GoogleAuthProvider.credentialFromResult(result);
+            // Firebase compat signInWithPopup returns its OAuth credential directly.
+            const credential = result?.credential;
             if (!credential?.idToken) throw new Error('未取得登入憑證，請重新選擇帳號。');
             await send({ idToken: credential.idToken });
             status.textContent = '帳號驗證完成！請回到隨便你工作室啟動器，可以關閉此分頁。';
