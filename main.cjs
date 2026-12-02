@@ -8,12 +8,14 @@ const { loadCatalog } = require('./lib/catalog.cjs');
 const { inside, writeJSON } = require('./lib/paths.cjs');
 const { browserLogin } = require('./lib/oauth.cjs');
 const distribution = require('./config/distribution.json');
+const { sessionPartition, libraryFolder, migrateSession, migrateLibrary } = require('./lib/branding.cjs');
+const { LauncherUpdater } = require('./lib/launcher-updater.cjs');
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'neoncard', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } }]);
 if (!app.requestSingleInstanceLock()) app.quit();
 const origin = 'neoncard://studio';
 let launcher, gameWindow, manager, settings, catalog = [], catalogError = '', checking = null, login = null;
-let launcherUpdate = { phase: 'idle' };
+let launcherUpdates;
 let launching = null;
 const development = !app.isPackaged;
 if (development) app.setPath('userData', path.join(__dirname, '.dev-data'));
@@ -26,7 +28,7 @@ async function state() {
     const installed = await manager.installed('neoncard');
     return { launcherVersion: app.getVersion(), library: settings.library, development, catalogError, checking: !!checking,
         games: catalog.map(({ files, ...game }) => game), installed: installed && { id: installed.id, version: installed.version },
-        progress: manager.progress, running: !!gameWindow && !gameWindow.isDestroyed(), launcherUpdate };
+        progress: manager.progress, running: !!gameWindow && !gameWindow.isDestroyed(), launcherUpdate: launcherUpdates.snapshot() };
 }
 async function broadcast() { if (launcher && !launcher.isDestroyed()) launcher.webContents.send('studio:state-changed', await state()); }
 function createManager() { manager = new InstallManager(settings.library); let last = 0; manager.on('progress', progress => { if (Date.now() - last > 150 || progress.phase !== 'downloading') { last = Date.now(); void broadcast(); } }); }
@@ -50,7 +52,7 @@ function harden(window) {
 }
 function makeWindow(title, width, height) {
     const window = new BrowserWindow({ title, width, height, minWidth: 860, minHeight: 620, backgroundColor: '#fffdf7', show: false, autoHideMenuBar: true,
-        icon: path.join(__dirname, 'ui/studio.png'), webPreferences: { preload: path.join(__dirname, 'preload.cjs'), partition: 'persist:suibian-studio', contextIsolation: true, nodeIntegration: false, sandbox: true, webSecurity: true, autoplayPolicy: 'no-user-gesture-required' } });
+        icon: path.join(__dirname, 'ui/studio.png'), webPreferences: { preload: path.join(__dirname, 'preload.cjs'), partition: sessionPartition, contextIsolation: true, nodeIntegration: false, sandbox: true, webSecurity: true, autoplayPolicy: 'no-user-gesture-required' } });
     harden(window);
     window.once('ready-to-show', () => window.show());
     const reveal = setTimeout(() => { if (!window.isDestroyed()) window.show(); }, 1500);
@@ -67,7 +69,10 @@ function authorize(event, role = 'launcher') {
 function handle(channel, role, callback) {
     ipcMain.handle('studio:' + channel, async (event, ...args) => {
         authorize(event, role);
-        try { return await callback(...args); } catch (error) { throw new Error(error.message || '操作失敗'); }
+        try {
+            if (!['state', 'update-launcher', 'restart-launcher', 'show', 'pause', 'cancel-login'].includes(channel)) launcherUpdates.assertCurrent();
+            return await callback(...args);
+        } catch (error) { throw new Error(error.message || '操作失敗'); }
     });
 }
 function gameFor(id) { const game = catalog.find(game => game.id === id); if (!game || id !== 'neoncard') throw new Error('找不到遊戲，請先檢查更新'); return game; }
@@ -76,6 +81,7 @@ function launch(id) {
     return launching;
 }
 async function launchGame(id) {
+    launcherUpdates.assertCurrent();
     if (id !== 'neoncard') throw new Error('找不到遊戲');
     if (gameWindow && !gameWindow.isDestroyed()) { gameWindow.show(); gameWindow.focus(); return; }
     if (manager.controller) throw new Error('請先暫停或完成下載');
@@ -83,6 +89,7 @@ async function launchGame(id) {
     const installed = await manager.installed(id);
     if (!installed) throw new Error('請先安裝遊戲');
     await fs.access(inside(manager.versionRoot(installed), installed.entry));
+    launcherUpdates.assertCurrent();
     gameWindow = makeWindow('霓虹牌', 1280, 820);
     gameWindow.on('closed', () => {
         gameWindow = null;
@@ -98,7 +105,7 @@ function setupIPC() {
     handle('library', 'launcher', async () => {
         if (gameWindow || manager.controller || await manager.installed('neoncard')) throw new Error('請在安裝遊戲前選擇位置；變更位置前請先解除安裝');
         const result = await dialog.showOpenDialog(launcher, { title: '選擇遊戲安裝位置', properties: ['openDirectory', 'createDirectory'] });
-        if (!result.canceled) { settings.library = path.join(result.filePaths[0], 'SuibianGames'); await writeJSON(settingsFile(), settings); createManager(); await broadcast(); }
+        if (!result.canceled) { settings.library = path.join(result.filePaths[0], libraryFolder); await writeJSON(settingsFile(), settings); createManager(); await broadcast(); }
         return state();
     });
     handle('install', 'launcher', async id => {
@@ -133,19 +140,13 @@ function setupIPC() {
         if (!game) throw new Error('遊戲未安裝');
         return { entry: `${origin}/games/neoncard/${game.entry}`, version: game.version };
     });
-    handle('update-launcher', 'launcher', async () => {
-        if (!app.isPackaged) return { phase: 'development', message: '開發版不安裝啟動器更新' };
-        await require('electron-updater').autoUpdater.checkForUpdates();
-        return launcherUpdate;
-    });
+    handle('update-launcher', 'launcher', () => launcherUpdates.check());
     handle('restart-launcher', 'launcher', () => {
-        if (gameWindow || manager.controller) throw new Error('請先關閉遊戲並完成或暫停下載');
-        if (launcherUpdate.phase !== 'downloaded') throw new Error('啟動器更新尚未下載完成');
-        require('electron-updater').autoUpdater.quitAndInstall();
+        return launcherUpdates.install({ running: !!gameWindow, downloading: !!manager.controller });
     });
 }
 async function setupProtocol() {
-    const browserSession = session.fromPartition('persist:suibian-studio');
+    const browserSession = session.fromPartition(sessionPartition);
     browserSession.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));
     browserSession.setPermissionCheckHandler(() => false);
     browserSession.protocol.handle('neoncard', async request => {
@@ -177,25 +178,26 @@ async function setupProtocol() {
     });
 }
 function setupLauncherUpdater() {
-    if (!app.isPackaged) return;
-    const updater = require('electron-updater').autoUpdater;
-    updater.autoDownload = true;
-    updater.autoInstallOnAppQuit = false;
-    updater.on('checking-for-update', () => { launcherUpdate = { phase: 'checking' }; void broadcast(); });
-    updater.on('update-available', info => { launcherUpdate = { phase: 'downloading', version: info.version }; void broadcast(); });
-    updater.on('update-not-available', () => { launcherUpdate = { phase: 'current' }; void broadcast(); });
-    updater.on('download-progress', p => { launcherUpdate = { ...launcherUpdate, percent: p.percent }; void broadcast(); });
-    updater.on('update-downloaded', info => { launcherUpdate = { phase: 'downloaded', version: info.version }; void broadcast(); });
-    updater.on('error', () => { launcherUpdate = { phase: 'error', message: '啟動器更新站尚未就緒，請稍後再試' }; void broadcast(); });
+    launcherUpdates = new LauncherUpdater(app.isPackaged ? require('electron-updater').autoUpdater : null, app.isPackaged);
+    launcherUpdates.on('change', update => {
+        if (update.blocking) { manager?.pause(); login?.cancel(); }
+        if (update.phase === 'error' && launcher && !launcher.isDestroyed()) launcher.show();
+        void broadcast();
+    });
 }
 app.whenReady().then(async () => {
+    await migrateSession(app.getPath('sessionData'));
     try { settings = JSON.parse(await fs.readFile(settingsFile(), 'utf8')); } catch { settings = {}; }
     if (!settings.library || !path.isAbsolute(settings.library)) settings.library = path.join(app.getPath('userData'), 'games');
+    const library = await migrateLibrary(settings.library);
+    if (library !== settings.library) { settings.library = library; await writeJSON(settingsFile(), settings); }
     createManager();
     await setupProtocol(); setupIPC(); setupLauncherUpdater();
     launcher = makeWindow('隨便你工作室 · 遊戲啟動器', 1280, 840);
     launcher.on('close', event => { if (gameWindow) { event.preventDefault(); launcher.hide(); } else if (manager.controller) { event.preventDefault(); manager.pause(); void dialog.showMessageBox(launcher, { message: '下載已暫停，可以關閉啟動器；下次開啟可繼續。' }); } });
     await launcher.loadURL(origin + '/index.html');
+    // Every packaged launch starts blocked, before any player action is accepted.
+    void launcherUpdates.check();
     await check();
 }).catch(error => { dialog.showErrorBox('啟動器無法開啟', error.message); app.quit(); });
 app.on('second-instance', () => { launcher?.show(); launcher?.focus(); });

@@ -95,9 +95,10 @@
         }
         if (downloading) { const pause = document.createElement('button'); pause.textContent = '暫停下載'; pause.className = 'secondary-action'; pause.onclick = () => action(() => bridge.pause()); $('downloadSummary').append(pause); }
         const update = state.launcherUpdate;
-        $('launcherUpdateStatus').textContent = ({ idle: '遊戲更新與啟動器更新分開管理。', checking: '正在檢查啟動器更新…', current: '啟動器已是最新版本。', downloaded: '新版已下載完成，可重新啟動安裝。', downloading: `正在下載新版 ${update.version || ''} · ${Math.floor(update.percent || 0)}%`, error: update.message })[update.phase] || '遊戲更新與啟動器更新分開管理。';
+        window.LauncherUpdateGate.render(update, { running: state.running, downloading: downloading || !!state.progress && state.progress.phase === 'verifying' });
+        $('launcherUpdateStatus').textContent = ({ idle: '每次開啟啟動器都會檢查版本。', development: '本機開發版不安裝啟動器更新。', installing: '正在安裝新版啟動器…', checking: '正在檢查啟動器更新…', current: '啟動器已是最新版本。', downloaded: '新版已下載完成，可重新啟動安裝。', downloading: `正在下載新版 ${update.version || ''} · ${Math.floor(update.percent || 0)}%`, error: update.message })[update.phase] || '遊戲更新與啟動器更新分開管理。';
         $('launcherUpdateButton').textContent = update.phase === 'downloaded' ? '重新啟動並更新' : '檢查啟動器更新';
-        $('launcherUpdateButton').disabled = ['checking','downloading'].includes(update.phase) || update.phase === 'downloaded' && (state.running || downloading);
+        $('launcherUpdateButton').disabled = ['checking','downloading','installing'].includes(update.phase) || update.phase === 'downloaded' && (state.running || downloading);
     }
     function view(name) {
         for (const key of ['library', 'neoncard', 'rpg', 'downloads', 'settings']) $(key + 'View').hidden = key !== name;

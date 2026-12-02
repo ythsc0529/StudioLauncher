@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>隨便你工作室 · 遊戲啟動器</title><link rel="stylesheet" href="launcher.css"><script src="art.js" defer></script><script src="launcher.js" defer></script></head>
+<html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>隨便你工作室 · 遊戲啟動器</title><link rel="stylesheet" href="launcher.css"><script src="art.js" defer></script><script src="update-gate.js" defer></script><script src="launcher.js" defer></script></head>
 <body>
 <section class="welcome-screen" id="welcomeScreen" aria-labelledby="welcomeTitle">
   <div class="welcome-art" id="welcomeArt" aria-hidden="true"><span class="welcome-caption">你的下一場冒險，從這裡開始。</span></div>
@@ -60,6 +60,16 @@
 <section id="settingsView" class="view" hidden><div class="paper-panel"><span class="eyebrow">設定</span><h2>你的遊戲基地。</h2><div class="setting-row"><div><strong>遊戲安裝位置</strong><p id="libraryPath">讀取中</p></div><button id="chooseLibrary" class="secondary-action">選擇位置</button></div><div class="setting-row"><div><strong>啟動器版本 <span id="launcherVersion">0.1.0</span></strong><p id="launcherUpdateStatus">遊戲更新與啟動器更新分開管理。</p></div><button id="launcherUpdateButton" class="secondary-action">檢查啟動器更新</button></div><div class="setting-row"><div><strong>漫畫啟動片頭</strong><p>每次開啟霓虹牌，完整播放漫畫序章。</p></div><button id="replayIntro" class="secondary-action">觀看片頭</button></div></div></section>
 <footer><span>隨便你工作室 · 讓每一場都有故事。</span><span id="connectionStatus">正在連線</span></footer>
 </main></div>
+<dialog id="launcherUpdateDialog" class="launcher-update-dialog" closedby="none" aria-labelledby="launcherUpdateTitle" aria-describedby="launcherUpdateMessage" tabindex="-1">
+  <div class="update-heading"><img src="studio.png" alt="隨便你工作室"><span class="eyebrow" id="launcherUpdateVersion">啟動器更新</span></div>
+  <span class="update-kicker">NEXT ROUND / 為下一場做好準備</span>
+  <h2 id="launcherUpdateTitle">先確認版本，再開戰。</h2>
+  <p id="launcherUpdateMessage" role="status">每次開啟都會自動檢查啟動器版本，請稍候。</p>
+  <progress id="launcherUpdateProgress" max="100" value="0" aria-label="啟動器更新下載進度" hidden></progress><span id="launcherUpdatePercent" class="update-percent"></span>
+  <button id="launcherUpdateRetry" class="primary-action" type="button" hidden>重新檢查並更新</button>
+  <button id="launcherUpdateInstall" class="primary-action" type="button" hidden>重新啟動並安裝更新</button>
+  <p class="update-required-note">完成版本檢查與必要更新後，才能繼續使用啟動器。</p>
+</dialog>
 <div id="toast" class="toast" role="status" hidden></div>
 <dialog id="loginDialog"><form method="dialog"><button class="dialog-close" aria-label="關閉">×</button></form><span class="eyebrow">隨便你工作室</span><h2>同一個帳號，<br>接續你的每一局。</h2><p id="loginStatus">使用原本的 Google 帳號，啟動霓虹牌時會自動登入。</p><button id="googleLogin" class="primary-action">使用 Google 登入</button><button id="cancelLogin" class="text-button" hidden>取消等待</button></dialog>
 <script src="shared/firebase-app-compat.js" defer></script><script src="shared/firebase-auth-compat.js" defer></script><script src="shared/auth.js" defer></script>

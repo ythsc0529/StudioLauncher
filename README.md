@@ -19,7 +19,7 @@ npm test
 npm run dist
 ```
 
-啟動器本身不需要旁邊存在霓虹牌專案。start 與 dist 只準備本專案的登入 SDK 與介面；安裝程式不內含遊戲。產物位於 artifacts/windows/，包含對應版本的 SuibianStudio-Setup 安裝程式、latest.yml 與 blockmap。未提供 Windows 簽章憑證時為未簽章測試版，建置不會自動上傳或發布。
+啟動器本身不需要旁邊存在霓虹牌專案。start 與 dist 只準備本專案的登入 SDK 與介面；安裝程式不內含遊戲。產物位於 artifacts/windows/，包含對應版本的 UptoyouStudio-Setup 安裝程式、latest.yml 與 blockmap。未提供 Windows 簽章憑證時為未簽章測試版，建置不會自動上傳或發布。
 
 新版 npm 如果略過 Electron 安裝腳本，可執行 `npm install-scripts approve electron`，再執行 `npm rebuild electron`。需要 Windows 系統信任憑證的環境，可設定 `$env:NODE_USE_SYSTEM_CA='1'`，不關閉 TLS 驗證。本機有已準備的 Windows 工具快取時，可設定 `$env:ELECTRON_BUILDER_CACHE=(Join-Path (Get-Location) 'artifacts/build-cache')` 後建置，避免舊版建置工具內 macOS 符號連結在 Windows 上的權限問題。
 
@@ -78,3 +78,23 @@ node preview/server.cjs
 2026-12-01 登入熱修已部署：修正 compat SDK 的 Google credential 讀取方式，新增使用真實 SDK 與隔離回傳端點的回歸測試（全套 17 項通過）。玩家關閉舊登入分頁後從啟動器重試即可，無須重裝。
 
 2026-12-01 第二次登入熱修：版本化登入頁腳本並主動檢查既有遊戲 worker 更新；原遊戲 worker 排除登入回傳資源。舊快取實際瀏覽器測試通過，全套啟動器18項／原遊戲125項測試通過。
+
+## 0.1.2 本機命名更新
+
+新安裝檔為 UptoyouStudio-Setup-0.1.2.exe，套件名稱為 uptoyou-studio-launcher；選擇遊戲位置時建立 UptoyouGames，登入快取使用 Partitions/uptoyou-studio。啟動器與遊戲共用同一個 session。
+
+第一次開啟會在建立 session 前搬移舊 suibian-studio 目錄，並將設定中名為 SuibianGames 的遊戲資料夾搬到同層 UptoyouGames；自訂名稱不變。目標已存在時不合併、不覆蓋：登入使用現有新目錄，遊戲繼續使用設定中的舊目錄。若搬移失敗則顯示錯誤，不清除資料。
+
+既有 appId studio.suibian.launcher 保留，讓 NSIS 沿用原安裝／解除安裝識別，避免變成另一套程式。neoncard protocol、GitHub 更新倉庫及已部署的 suibian-studio-launcher.netlify.app 服務網址維持有效來源；這些是相容識別或線上端點，不是新建檔案名稱。本版本已於 2026-12-02 依使用者要求上傳至霓虹牌官網 https://neoncardweb.netlify.app/，下載檔名為 UptoyouStudio-Setup-0.1.2.exe。
+
+本機驗證：23 項測試、JS 語法與 git diff --check 通過。真實 Electron 使用隔離資料完成舊 partition 搬移、IndexedDB／localStorage 還原及啟動器／遊戲視窗共用 session；未操作真實 Google 帳號。實際 EXE 內 16 個來源檔、3 個 runtime 檔及 latest.yml SHA-512 均核對一致，更新快取名為 uptoyou-studio-launcher-updater。安裝檔 102,651,838 bytes，SHA-256 42fd5379479a8679a82e8ee20afc64db891d000018802944b1e621abb5a508d6，Windows 簽章狀態為 NotSigned。來源尚未提交或推送；官網下載已於 2026-12-02 更新至 0.1.2，完整公開下載大小及 SHA-256 相符。
+
+## 0.1.3 每次開啟強制檢查更新
+
+正式安裝版每次重新開啟會先檢查啟動器版本；只有確認已是最新版本，才開放登入、遊戲下載與啟動。發現新版會通知並自動下載，驗證完成後必須按「重新啟動並安裝更新」，以靜默安裝並重新開啟。更新視窗無略過／稍後選項，Escape 或背景操作不能繞過；主程序也會拒絕未完成檢查／更新的操作。
+
+無法連線、更新資訊缺失、下載或驗證失敗均維持阻擋並可重試，不會當作已是最新。使用者可以關閉啟動器；再次開啟仍須檢查。若從設定檢查時遊戲正在執行，會等待使用者關閉遊戲後才安裝，不強制中斷對局；遊戲下載會先暫停。開發版不安裝自身更新，預覽可用 launcherUpdate=checking|downloading|downloaded|error|installing 測試隔離情境。
+
+沿用既有 ythsc0529/StudioLauncher GitHub Releases 更新來源。發行必須同時上傳相同建置的 EXE、blockmap 及 latest.yml；先完整上傳草稿再發布，避免玩家讀到不完整的版本。官網提供對應安裝檔，兩種發布需要各自驗證。0.1.2 以前沒有啟動自動檢查流程，必須先手動安裝 0.1.3 一次，之後才會每次開啟自動檢查。
+
+驗證：31 項測試通過，包括真實 main 入口自動檢查、IPC 阻擋、同時檢查去重、網路失敗／重試、下載拒絕、已知新版不可略過、安裝呼叫與開發模式；指定 4175／Codex 內建瀏覽器檢查 1280px 桌面及 390px 手機的更新、重試與安裝畫面。原生安裝／實際帳號不以介面預覽或 mock 測試視為驗證。
