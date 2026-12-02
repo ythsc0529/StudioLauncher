@@ -2,7 +2,7 @@
 const { app, BrowserWindow, protocol, session, ipcMain, dialog, shell, net } = require('electron');
 const fs = require('node:fs/promises');
 const path = require('node:path');
-const { pathToFileURL } = require('node:url');
+const { fileResponse } = require('./lib/protocol-response.cjs');
 const { InstallManager } = require('./lib/install-manager.cjs');
 const { loadCatalog } = require('./lib/catalog.cjs');
 const { inside, writeJSON } = require('./lib/paths.cjs');
@@ -11,7 +11,7 @@ const distribution = require('./config/distribution.json');
 const { sessionPartition, libraryFolder, migrateSession, migrateLibrary } = require('./lib/branding.cjs');
 const { LauncherUpdater } = require('./lib/launcher-updater.cjs');
 
-protocol.registerSchemesAsPrivileged([{ scheme: 'neoncard', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } }]);
+protocol.registerSchemesAsPrivileged([{ scheme: 'neoncard', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } }]);
 if (!app.requestSingleInstanceLock()) app.quit();
 const origin = 'neoncard://studio';
 let launcher, gameWindow, manager, settings, catalog = [], catalogError = '', checking = null, login = null;
@@ -169,11 +169,11 @@ async function setupProtocol() {
                 file = runtime(name);
             }
             else file = inside(path.join(__dirname, 'ui'), decodeURIComponent(url.pathname.slice(1)) || 'index.html');
-            const response = await net.fetch(pathToFileURL(file).href);
+            const response = await fileResponse(file, request, (url, options) => net.fetch(url, options));
             const headers = new Headers(response.headers);
             headers.set('Cache-Control', 'no-store');
             headers.set('X-Content-Type-Options', 'nosniff');
-            headers.set('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; media-src 'self' blob:; connect-src 'self' https: wss:; frame-src 'self' https://*.firebaseapp.com https://accounts.google.com; object-src 'none'; base-uri 'self'");
+            headers.set('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; media-src 'self' blob:; connect-src 'self' https: wss:; frame-src 'self' https://*.firebaseapp.com https://accounts.google.com; object-src 'none'; base-uri 'self'");
             return new Response(response.body, { status: response.status, headers });
         } catch { return new Response('找不到資源', { status: 404 }); }
     });
