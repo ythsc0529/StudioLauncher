@@ -70,10 +70,18 @@
         primary.appendChild(sub);
         $('inlineProgress').hidden = !progress || ['ready'].includes(progress.phase);
         $('downloadBadge').hidden = !downloading && !pending;
-        const percent = progress?.total ? Math.min(100, progress.completed / progress.total * 100) : 0;
-        $('progressBar').value = percent;
-        $('progressText').textContent = progress?.phase === 'error' ? progress.error : progress?.phase === 'paused' ? '已暫停 · 可繼續下載' : `${percent.toFixed(0)}% · ${sizes(progress?.completed || 0)} / ${sizes(progress?.total || 0)}${downloading ? ' · ' + sizes(progress?.speed || 0) + '/s' : ''}`;
-        $('pauseButton').hidden = !downloading || progress.phase === 'verifying';
+        const percent = progress?.total ? Math.max(0, Math.min(100, progress.completed / progress.total * 100)) : 0;
+        const phaseLabel = ({ downloading: '下載中', verifying: '驗證檔案中', paused: '已暫停', error: '下載中斷', pending: '等待套用', ready: '下載完成' })[progress?.phase] || '準備下載';
+        for (const prefix of ['inline', 'summary']) {
+            $(prefix + 'Progress').dataset.phase = progress?.phase || 'idle';
+            $(prefix + 'Bar').value = percent;
+            $(prefix + 'Bar').setAttribute('aria-valuetext', phaseLabel + '，' + Math.floor(percent) + '%');
+            $(prefix + 'State').textContent = phaseLabel;
+            $(prefix + 'Percent').firstChild.textContent = Math.floor(percent);
+            $(prefix + 'Text').textContent = progress?.phase === 'error' ? progress.error || '請重試下載' : sizes(progress?.completed || 0) + ' / ' + sizes(progress?.total || 0);
+            $(prefix + 'Speed').textContent = progress?.phase === 'downloading' ? sizes(progress.speed || 0) + '/s' : ({ paused: '可繼續下載', verifying: '確認檔案完整', pending: '關閉遊戲後套用', ready: '準備就緒' })[progress?.phase] || '';
+        }
+        $('pauseButton').hidden = progress?.phase !== 'downloading';
         $('libraryPath').textContent = state.library;
         $('launcherVersion').textContent = state.launcherVersion;
         $('chooseLibrary').disabled = !!state.installed || state.running || downloading;
@@ -85,15 +93,13 @@
         $('releaseTitle').textContent = game ? `霓虹牌 ${game.version} / 更新紀錄` : '更新通信暫時無法取得';
         $('releaseNotes').replaceChildren();
         for (const note of (game?.notes.length ? game.notes : [state.catalogError || '連接更新站後，這裡會顯示最新版本內容。'])) { const li = document.createElement('li'); li.textContent = note; $('releaseNotes').appendChild(li); }
-        $('downloadSummary').replaceChildren();
-        const description = document.createElement('p');
-        description.textContent = progress ? `霓虹牌 ${progress.version} · ${$('gameStatus').textContent} · ${$('progressText').textContent}` : '目前沒有進行中的下載。';
-        $('downloadSummary').append(description);
-        if (progress) { const bar = document.createElement('progress'); bar.max = 100; bar.value = percent; bar.setAttribute('aria-label', '下載進度'); $('downloadSummary').append(bar); }
+        $('downloadDescription').textContent = progress ? `霓虹牌 ${progress.version}` : '目前沒有進行中的下載。';
+        $('summaryProgress').hidden = !progress;
+        $('downloadActions').replaceChildren();
         if (game && (!downloading && (hasUpdate || !state.installed || progress?.phase === 'paused' || progress?.phase === 'error'))) {
-            const button = document.createElement('button'); button.className = 'secondary-action'; button.textContent = state.running ? '下載更新，關閉遊戲後安裝' : '繼續下載／安裝'; button.onclick = () => action(() => bridge.install('neoncard')); $('downloadSummary').append(button);
+            const button = document.createElement('button'); button.className = 'secondary-action'; button.textContent = state.running ? '下載更新，關閉遊戲後安裝' : '繼續下載／安裝'; button.onclick = () => action(() => bridge.install('neoncard')); $('downloadActions').append(button);
         }
-        if (downloading) { const pause = document.createElement('button'); pause.textContent = '暫停下載'; pause.className = 'secondary-action'; pause.onclick = () => action(() => bridge.pause()); $('downloadSummary').append(pause); }
+        if (progress?.phase === 'downloading') { const pause = document.createElement('button'); pause.textContent = '暫停下載'; pause.className = 'secondary-action'; pause.onclick = () => action(() => bridge.pause()); $('downloadActions').append(pause); }
         const update = state.launcherUpdate;
         window.LauncherUpdateGate.render(update, { running: state.running, downloading: downloading || !!state.progress && state.progress.phase === 'verifying' });
         $('launcherUpdateStatus').textContent = ({ idle: '每次開啟啟動器都會檢查版本。', development: '本機開發版不安裝啟動器更新。', installing: '正在安裝新版啟動器…', checking: '正在檢查啟動器更新…', current: '啟動器已是最新版本。', downloaded: '新版已下載完成，可重新啟動安裝。', downloading: `正在下載新版 ${update.version || ''} · ${Math.floor(update.percent || 0)}%`, error: update.message })[update.phase] || '遊戲更新與啟動器更新分開管理。';
@@ -101,11 +107,11 @@
         $('launcherUpdateButton').disabled = ['checking','downloading','installing'].includes(update.phase) || update.phase === 'downloaded' && (state.running || downloading);
     }
     function view(name) {
-        for (const key of ['library', 'neoncard', 'rpg', 'downloads', 'settings']) $(key + 'View').hidden = key !== name;
-        const section = ['neoncard', 'rpg'].includes(name) ? 'library' : name;
+        for (const key of ['library', 'neoncard', 'rpg', 'fps', 'downloads', 'settings']) $(key + 'View').hidden = key !== name;
+        const section = ['neoncard', 'rpg', 'fps'].includes(name) ? 'library' : name;
         document.querySelectorAll('[data-view]').forEach(button => button.classList.toggle('selected', button.dataset.view === section));
-        $('pageTitle').textContent = { library: '遊戲庫', neoncard: '霓虹牌', rpg: '無盡RPG', downloads: '下載管理', settings: '設定' }[name];
-        if (name === 'library') { const count = document.createElement('span'); count.className = 'count'; count.textContent = '02'; $('pageTitle').append(count); }
+        $('pageTitle').textContent = { library: '遊戲庫', neoncard: '霓虹牌', rpg: '無盡RPG', fps: '槍林彈嶼', downloads: '下載管理', settings: '設定' }[name];
+        if (name === 'library') { const count = document.createElement('span'); count.className = 'count'; count.textContent = String(document.querySelectorAll('.library-entry').length).padStart(2, '0'); $('pageTitle').append(count); }
         $('gameMenu').hidden = true;
         $('gameMenuButton').setAttribute('aria-expanded', 'false');
         window.scrollTo(0, 0);
@@ -118,6 +124,7 @@
     $('rpgHero').insertAdjacentHTML('afterbegin', MangaArt.rpg());
     $('openNeoncard').onclick = () => view('neoncard');
     $('openRpg').onclick = () => view('rpg');
+    $('openFps').onclick = () => view('fps');
     document.querySelectorAll('.back-library').forEach(button => button.onclick = () => view('library'));
     document.querySelector('.brand').onclick = event => { event.preventDefault(); view('library'); };
     document.querySelectorAll('[data-view]').forEach(button => button.addEventListener('click', () => view(button.dataset.view)));

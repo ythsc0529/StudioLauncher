@@ -18,9 +18,9 @@
   <div class="account"><span class="account-avatar" id="avatar">?</span><div><strong id="accountName">尚未登入</strong><small id="accountDetail">登入後接續遊戲進度</small></div><button id="accountButton" type="button">登入</button></div>
 </aside>
 <main>
-<header class="topbar"><div><span class="eyebrow">隨便你工作室</span><h1 id="pageTitle" tabindex="-1">遊戲庫<span class="count">02</span></h1></div><div class="edition"><span>WINDOWS EDITION</span><strong>把下一場，打成名場面。</strong></div></header>
+<header class="topbar"><div><span class="eyebrow">隨便你工作室</span><h1 id="pageTitle" tabindex="-1">遊戲庫<span class="count">03</span></h1></div><div class="edition"><span>WINDOWS EDITION</span><strong>把下一場，打成名場面。</strong></div></header>
 <section id="libraryView" class="view">
-  <div class="library-meta"><span>全部遊戲 <b>02</b></span><span class="studio-note">原創遊戲 · 持續更新</span></div>
+  <div class="library-meta"><span>全部遊戲 <b>03</b></span><span class="studio-note">原創遊戲 · 持續更新</span></div>
   <div class="library-intro"><h2>挑一本，開啟你的冒險。</h2><p>隨便你工作室的遊戲，都收錄在這裡。</p></div>
   <div class="game-library-grid">
     <article class="library-entry"><button class="library-game" id="openNeoncard" type="button" aria-label="查看霓虹牌">
@@ -30,6 +30,10 @@
     <article class="library-entry"><button class="library-game" id="openRpg" type="button" aria-label="查看無盡RPG">
       <span class="catalog-art catalog-rpg" id="rpgCover"><span class="catalog-label">RPG / 開發中</span><span class="catalog-title">無盡RPG<small>ENDLESS RPG</small></span><span class="testing-stamp">內部<br>測試</span></span>
       <span class="catalog-information"><span class="catalog-heading"><strong>無盡RPG</strong><span class="catalog-status testing-status">內部測試中</span></span><span class="catalog-description">正在內部測試階段，目前尚未開放下載。</span><span class="catalog-entry">查看開發狀態</span></span>
+    </button></article>
+    <article class="library-entry"><button class="library-game" id="openFps" type="button" aria-label="查看槍林彈嶼">
+      <span class="catalog-art catalog-fps" id="fpsCover"><img class="fps-key-art" src="fps-key-art.webp" width="1672" height="941" alt="槍林彈嶼寫實概念畫面：第一人稱持槍視角，台灣早餐店、騎樓與機車街景"><span class="catalog-label">寫實 FPS / 台灣背景</span><span class="catalog-title">槍林彈嶼<small>TAIWAN / FPS</small></span><span class="testing-stamp">開發<br>中</span></span>
+      <span class="catalog-information"><span class="catalog-heading"><strong>槍林彈嶼</strong><span class="catalog-status testing-status">開發中</span></span><span class="catalog-description">以台灣為背景的寫實 FPS 遊戲，目前尚未開放下載。</span><span class="catalog-entry">查看開發狀態</span></span>
     </button></article>
   </div>
 </section>
@@ -41,7 +45,7 @@
     </div>
     <div class="game-details"><div class="game-kicker">卡牌策略 / 漫畫對戰</div><h2>霓虹牌<span>NEON CARD</span></h2><p class="game-description">抽出你的下一手，<br>讓這一局成為名場面。</p><div class="game-tags"><span>策略構築</span><span>線上對戰</span><span>劇情編年史</span></div>
       <div class="install-meta"><span id="gameStatus">正在連接更新站…</span><span id="gameVersion">—</span></div>
-      <div class="download-progress" id="inlineProgress" hidden><progress id="progressBar" max="100" value="0" aria-label="遊戲下載進度"></progress><div><span id="progressText">準備下載</span><button id="pauseButton" type="button">暫停</button></div></div>
+      <div class="download-progress" id="inlineProgress" hidden><div class="transfer-heading"><span class="transfer-state" id="inlineState">準備下載</span><strong class="transfer-percent" id="inlinePercent">0<small>%</small></strong></div><progress class="ink-progress" id="inlineBar" max="100" value="0" aria-label="霓虹牌下載進度"></progress><div class="transfer-meta"><span id="inlineText">準備下載</span><span class="transfer-speed" id="inlineSpeed"></span></div><button id="pauseButton" class="transfer-pause" type="button">暫停下載</button></div>
       <button id="primaryAction" class="primary-action" type="button" disabled>載入中<span>準備下一場對決</span></button>
       <div class="game-tools"><button id="checkButton" type="button">檢查更新</button><button id="gameMenuButton" type="button" aria-expanded="false" aria-controls="gameMenu">管理遊戲 ⋯</button></div>
       <div id="gameMenu" class="game-menu" hidden><button id="verifyButton">驗證並修復檔案</button><button id="folderButton">開啟安裝資料夾</button><button id="uninstallButton">解除安裝</button></div>
@@ -56,7 +60,14 @@
     <div class="game-details"><div class="game-kicker">RPG / 開發中作品</div><h2>無盡RPG<span>ENDLESS RPG</span></h2><p class="game-description">這段冒險，正在準備中。</p><div class="testing-notice"><span class="news-label">開發狀態</span><h3>目前無法下載</h3><p>遊戲還在內部測試階段，<br>尚未開放下載。</p></div><button class="primary-action unavailable-action" type="button" disabled>目前無法下載<span>內部測試中</span></button></div>
   </article>
 </section>
-<section id="downloadsView" class="view" hidden><div class="paper-panel"><span class="eyebrow">下載管理</span><h2>為下一場做好準備。</h2><div id="downloadSummary">目前沒有進行中的下載。</div><button class="secondary-action" id="backToGame">返回霓虹牌</button><p class="muted">已下載並驗證的檔案會保留。暫停後可繼續；遊戲執行中下載的更新會在關閉遊戲後套用。</p></div></section>
+<section id="fpsView" class="view" hidden>
+  <div class="detail-navigation"><button class="back-library" type="button">返回遊戲庫</button><span>遊戲庫 / 槍林彈嶼</span></div>
+  <article class="game-spread fps-spread">
+    <div class="hero-art fps-hero" id="fpsHero" aria-label="槍林彈嶼寫實概念畫面：台灣街區第一人稱射擊視角"><img class="fps-key-art" src="fps-key-art.webp" width="1672" height="941" alt="第一人稱持槍視角望向台灣街區，兩側有早餐店、機車行、磁磚街屋與騎樓"><span class="cover-label">隨便你工作室 / 開發中概念視覺</span><div class="cover-title"><span>槍林彈嶼</span><p>TAIWAN / FPS</p></div><span class="testing-stamp">開發<br>中</span></div>
+    <div class="game-details"><div class="game-kicker">第一人稱射擊 / 開發中作品</div><h2>槍林彈嶼<span>TAIWAN / FPS</span></h2><p class="game-description">以台灣為背景，<br>打造寫實的第一人稱射擊體驗。</p><div class="game-tags"><span>台灣背景</span><span>寫實風格</span><span>FPS</span></div><div class="testing-notice"><span class="news-label">開發狀態</span><h3>開發中</h3><p>遊戲正在開發中，<br>目前尚未開放下載。</p></div><button class="primary-action unavailable-action" type="button" disabled>目前無法下載<span>開發中</span></button></div>
+  </article>
+</section>
+<section id="downloadsView" class="view" hidden><div class="paper-panel"><span class="eyebrow">下載管理</span><h2>為下一場做好準備。</h2><div id="downloadSummary"><p id="downloadDescription">目前沒有進行中的下載。</p><div class="download-progress" id="summaryProgress" hidden><div class="transfer-heading"><span class="transfer-state" id="summaryState">準備下載</span><strong class="transfer-percent" id="summaryPercent">0<small>%</small></strong></div><progress class="ink-progress" id="summaryBar" max="100" value="0" aria-label="霓虹牌下載管理進度"></progress><div class="transfer-meta"><span id="summaryText">準備下載</span><span class="transfer-speed" id="summarySpeed"></span></div></div><div id="downloadActions" class="download-actions"></div></div><button class="secondary-action" id="backToGame">返回霓虹牌</button><p class="muted">已下載並驗證的檔案會保留。暫停後可繼續；遊戲執行中下載的更新會在關閉遊戲後套用。</p></div></section>
 <section id="settingsView" class="view" hidden><div class="paper-panel"><span class="eyebrow">設定</span><h2>你的遊戲基地。</h2><div class="setting-row"><div><strong>遊戲安裝位置</strong><p id="libraryPath">讀取中</p></div><button id="chooseLibrary" class="secondary-action">選擇位置</button></div><div class="setting-row"><div><strong>啟動器版本 <span id="launcherVersion">0.1.0</span></strong><p id="launcherUpdateStatus">遊戲更新與啟動器更新分開管理。</p></div><button id="launcherUpdateButton" class="secondary-action">檢查啟動器更新</button></div><div class="setting-row"><div><strong>漫畫啟動片頭</strong><p>每次開啟霓虹牌，完整播放漫畫序章。</p></div><button id="replayIntro" class="secondary-action">觀看片頭</button></div></div></section>
 <footer><span>隨便你工作室 · 讓每一場都有故事。</span><span id="connectionStatus">正在連線</span></footer>
 </main></div>
@@ -65,7 +76,7 @@
   <span class="update-kicker">NEXT ROUND / 為下一場做好準備</span>
   <h2 id="launcherUpdateTitle">先確認版本，再開戰。</h2>
   <p id="launcherUpdateMessage" role="status">每次開啟都會自動檢查啟動器版本，請稍候。</p>
-  <progress id="launcherUpdateProgress" max="100" value="0" aria-label="啟動器更新下載進度" hidden></progress><span id="launcherUpdatePercent" class="update-percent"></span>
+  <progress class="ink-progress" id="launcherUpdateProgress" max="100" value="0" aria-label="啟動器更新下載進度" hidden></progress><span id="launcherUpdatePercent" class="update-percent"></span>
   <button id="launcherUpdateRetry" class="primary-action" type="button" hidden>重新檢查並更新</button>
   <button id="launcherUpdateInstall" class="primary-action" type="button" hidden>重新啟動並安裝更新</button>
   <p class="update-required-note">完成版本檢查與必要更新後，才能繼續使用啟動器。</p>
