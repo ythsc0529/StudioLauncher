@@ -11,4 +11,11 @@
 - 測試視窗保持隱藏，房間索引只使用記憶體 RTDB 替身，未操作真實帳號、正式 Firebase 或玩家資料；不宣稱正式帳號跨平台好友對戰完成端到端驗證。
 - 本次只更新啟動器 runtime，遊戲 feed 維持 2.8.14，沒有遊戲來源修改、Android 打包或 www 同步。
 
-正式發布資訊與公開下載驗證於發布完成後補記。內部報告留在忽略的 artifacts/package-verification-0.1.6.json、native-media-verification-0.1.6.log。
+正式發布與公開下載驗證已完成，詳見下節。內部報告留在忽略的 artifacts/package-verification-0.1.6.json、native-media-verification-0.1.6.log。
+## 正式發布（2026-12-02）
+
+- 啟動器應用來源提交 40a6e5d875b7ee7ac093ac2150df50adc0113b0a 已推送 main；GitHub Release https://github.com/ythsc0529/StudioLauncher/releases/tag/v0.1.6 於臺北時間 22:56:59 正式公開。公開前已核對精確來源提交及 EXE／blockmap／latest.yml 三資產大小與 SHA-256。
+- 隔離真實 Electron／electron-updater 從正式 GitHub 完整下載並核對 0.1.5→0.1.6，確認必要更新阻擋、靜默安裝與重開派送；0.1.6 正確判定 current。原生安裝被測試攔截，未覆寫使用者既有安裝或操作真實帳號。
+- 官網應用來源提交 47cd49833d3b62855c8e6263f8dab2061e64ef6f；Netlify production／ready 部署 6b10322fbb775f7a698f96c7，臺北時間 22:59:17 公開。正式下載 https://neoncardweb.netlify.app/downloads/UptoyouStudio-Setup-0.1.6.exe 完整核對 103027391 bytes 與本文件 SHA-256 一致，application/octet-stream／attachment 正確。
+- 官網 3 項測試與建置通過，1280px 桌面及 390px 下載區資訊正確；18 個公開資源符合 dist，metadata／指南／預覽／建置來源仍為 404。官網詳細紀錄在其 docs/launcher-0.1.6-publication-2026-12-02.md。
+- 另有 artifacts/github-draft-verification-0.1.6.json、live-update-verification-0.1.6.log 與官網 artifacts/public-verification-launcher-0.1.6.json；均不提交或部署。後續文件提交不代表應用重新建置或部署。
