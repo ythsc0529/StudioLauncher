@@ -2,6 +2,8 @@
 
 獨立倉庫：<https://github.com/ythsc0529/StudioLauncher>。本專案與霓虹牌分開維護、提交及發布；不包含霓虹牌的遊戲原始碼、卡圖、Android 工程或玩家資料。
 
+目前正式啟動器版本為 **0.1.3**；既有 GitHub 自身更新來源已發布同版完整資產，官網下載也已同步。每次開啟都先確認版本，有新版必須更新。0.1.2 及更舊版本須先手動安裝本版一次。發布與實測範圍見 [0.1.3 發布紀錄](docs/publication-0.1.3.md)。
+
 ## 玩家流程
 
 第一次開啟先顯示漫畫風登入引導，確認帳號狀態後才能進入遊戲庫。已登入的玩家會自動還原帳號，直接進入遊戲庫；登出後回到登入引導。登入失敗、取消或連線逾時會保留引導並提供重試，不把失敗當成登入成功。
@@ -87,7 +89,7 @@ node preview/server.cjs
 
 既有 appId studio.suibian.launcher 保留，讓 NSIS 沿用原安裝／解除安裝識別，避免變成另一套程式。neoncard protocol、GitHub 更新倉庫及已部署的 suibian-studio-launcher.netlify.app 服務網址維持有效來源；這些是相容識別或線上端點，不是新建檔案名稱。本版本已於 2026-12-02 依使用者要求上傳至霓虹牌官網 https://neoncardweb.netlify.app/，下載檔名為 UptoyouStudio-Setup-0.1.2.exe。
 
-本機驗證：23 項測試、JS 語法與 git diff --check 通過。真實 Electron 使用隔離資料完成舊 partition 搬移、IndexedDB／localStorage 還原及啟動器／遊戲視窗共用 session；未操作真實 Google 帳號。實際 EXE 內 16 個來源檔、3 個 runtime 檔及 latest.yml SHA-512 均核對一致，更新快取名為 uptoyou-studio-launcher-updater。安裝檔 102,651,838 bytes，SHA-256 42fd5379479a8679a82e8ee20afc64db891d000018802944b1e621abb5a508d6，Windows 簽章狀態為 NotSigned。來源尚未提交或推送；官網下載已於 2026-12-02 更新至 0.1.2，完整公開下載大小及 SHA-256 相符。
+本機驗證：23 項測試、JS 語法與 git diff --check 通過。真實 Electron 使用隔離資料完成舊 partition 搬移、IndexedDB／localStorage 還原及啟動器／遊戲視窗共用 session；未操作真實 Google 帳號。實際 EXE 內 16 個來源檔、3 個 runtime 檔及 latest.yml SHA-512 均核對一致，更新快取名為 uptoyou-studio-launcher-updater。安裝檔 102,651,838 bytes，SHA-256 42fd5379479a8679a82e8ee20afc64db891d000018802944b1e621abb5a508d6，Windows 簽章狀態為 NotSigned。當時官網下載已更新至 0.1.2，完整公開下載大小及 SHA-256 相符。此批命名來源後續已隨 0.1.3 提交及推送，現行下載以 0.1.3 發布紀錄為準。
 
 ## 0.1.3 每次開啟強制檢查更新
 
