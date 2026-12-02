@@ -107,10 +107,10 @@
         $('launcherUpdateButton').disabled = ['checking','downloading','installing'].includes(update.phase) || update.phase === 'downloaded' && (state.running || downloading);
     }
     function view(name) {
-        for (const key of ['library', 'neoncard', 'rpg', 'fps', 'downloads', 'settings']) $(key + 'View').hidden = key !== name;
-        const section = ['neoncard', 'rpg', 'fps'].includes(name) ? 'library' : name;
+        for (const key of ['library', 'neoncard', 'rpg', 'downloads', 'settings']) $(key + 'View').hidden = key !== name;
+        const section = ['neoncard', 'rpg'].includes(name) ? 'library' : name;
         document.querySelectorAll('[data-view]').forEach(button => button.classList.toggle('selected', button.dataset.view === section));
-        $('pageTitle').textContent = { library: '遊戲庫', neoncard: '霓虹牌', rpg: '無盡RPG', fps: '槍林彈嶼', downloads: '下載管理', settings: '設定' }[name];
+        $('pageTitle').textContent = { library: '遊戲庫', neoncard: '霓虹牌', rpg: '無盡RPG', downloads: '下載管理', settings: '設定' }[name];
         if (name === 'library') { const count = document.createElement('span'); count.className = 'count'; count.textContent = String(document.querySelectorAll('.library-entry').length).padStart(2, '0'); $('pageTitle').append(count); }
         $('gameMenu').hidden = true;
         $('gameMenuButton').setAttribute('aria-expanded', 'false');
@@ -124,7 +124,6 @@
     $('rpgHero').insertAdjacentHTML('afterbegin', MangaArt.rpg());
     $('openNeoncard').onclick = () => view('neoncard');
     $('openRpg').onclick = () => view('rpg');
-    $('openFps').onclick = () => view('fps');
     document.querySelectorAll('.back-library').forEach(button => button.onclick = () => view('library'));
     document.querySelector('.brand').onclick = event => { event.preventDefault(); view('library'); };
     document.querySelectorAll('[data-view]').forEach(button => button.addEventListener('click', () => view(button.dataset.view)));

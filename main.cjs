@@ -50,8 +50,8 @@ function harden(window) {
     window.webContents.on('will-navigate', (event, url) => { if (!url.startsWith(origin + '/')) event.preventDefault(); });
     window.webContents.on('will-attach-webview', event => event.preventDefault());
 }
-function makeWindow(title, width, height) {
-    const window = new BrowserWindow({ title, width, height, minWidth: 860, minHeight: 620, backgroundColor: '#fffdf7', show: false, autoHideMenuBar: true,
+function makeWindow(title, width, height, { fullscreen = false } = {}) {
+    const window = new BrowserWindow({ title, width, height, fullscreen, minWidth: 860, minHeight: 620, backgroundColor: '#fffdf7', show: false, autoHideMenuBar: true,
         icon: path.join(__dirname, 'ui/studio.png'), webPreferences: { preload: path.join(__dirname, 'preload.cjs'), partition: sessionPartition, contextIsolation: true, nodeIntegration: false, sandbox: true, webSecurity: true, autoplayPolicy: 'no-user-gesture-required' } });
     harden(window);
     window.once('ready-to-show', () => window.show());
@@ -70,7 +70,7 @@ function handle(channel, role, callback) {
     ipcMain.handle('studio:' + channel, async (event, ...args) => {
         authorize(event, role);
         try {
-            if (!['state', 'update-launcher', 'restart-launcher', 'show', 'pause', 'cancel-login'].includes(channel)) launcherUpdates.assertCurrent();
+            if (!['state', 'update-launcher', 'restart-launcher', 'show', 'pause', 'cancel-login', 'quit-game'].includes(channel)) launcherUpdates.assertCurrent();
             return await callback(...args);
         } catch (error) { throw new Error(error.message || '操作失敗'); }
     });
@@ -90,10 +90,10 @@ async function launchGame(id) {
     if (!installed) throw new Error('請先安裝遊戲');
     await fs.access(inside(manager.versionRoot(installed), installed.entry));
     launcherUpdates.assertCurrent();
-    gameWindow = makeWindow('霓虹牌', 1280, 820);
+    gameWindow = makeWindow('霓虹牌', 1280, 820, { fullscreen: true });
     gameWindow.on('closed', () => {
         gameWindow = null;
-        if (launcher && !launcher.isDestroyed()) launcher.show();
+        if (launcher && !launcher.isDestroyed()) { launcher.show(); launcher.focus(); }
         void manager.activate(id).then(broadcast).catch(error => { catalogError = error.message; void broadcast(); });
     });
     await gameWindow.loadURL(origin + '/intro.html');
@@ -135,6 +135,7 @@ function setupIPC() {
     });
     handle('cancel-login', 'either', () => { login?.cancel(); });
     handle('show', 'either', () => { launcher.show(); launcher.focus(); });
+    handle('quit-game', 'game', () => { gameWindow.close(); });
     handle('launch-context', 'game', async () => {
         const game = await manager.installed('neoncard');
         if (!game) throw new Error('遊戲未安裝');

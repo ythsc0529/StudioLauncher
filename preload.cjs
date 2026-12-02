@@ -14,6 +14,7 @@ contextBridge.exposeInMainWorld('DesktopBridge', {
     signInWithGoogle: () => ipcRenderer.invoke('studio:login'),
     cancelLogin: () => ipcRenderer.invoke('studio:cancel-login'),
     showLauncher: () => ipcRenderer.invoke('studio:show'),
+    quitGame: () => ipcRenderer.invoke('studio:quit-game'),
     getLaunchContext: () => ipcRenderer.invoke('studio:launch-context'),
     updateLauncher: () => ipcRenderer.invoke('studio:update-launcher'),
     installLauncherUpdate: () => ipcRenderer.invoke('studio:restart-launcher'),

@@ -22,7 +22,7 @@
 .game-library-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:26px 23px;padding-bottom:10px}
 .library-entry{min-width:0}
 .library-game{display:block;width:100%;height:100%;padding:0;border:3px solid var(--ink);background:var(--paper);text-align:left;box-shadow:5px 5px var(--ink)}
-.library-game:not(:disabled):hover{transform:translate(-2px,-2px);box-shadow:7px 7px var(--ink)}
+.library-game:not(.library-game-static):not(:disabled):hover{transform:translate(-2px,-2px);box-shadow:7px 7px var(--ink)}
 .catalog-art{position:relative;display:block;aspect-ratio:4/3;overflow:hidden;border-bottom:3px solid var(--ink);background:#e0e4d8;isolation:isolate}
 .catalog-art>svg{position:absolute;inset:0;width:100%;height:100%}
 .catalog-label{position:absolute;top:14px;left:13px;padding:5px 8px;font-size:11px;font-weight:700;background:var(--paper);border:2px solid;transform:rotate(-2deg)}
@@ -75,7 +75,7 @@ footer{display:flex;justify-content:space-between;gap:10px;border-top:1px solid 
 @media(max-width:480px){.launcher-update-dialog{padding:22px;width:calc(100vw - 36px);box-shadow:5px 5px var(--ink)}.launcher-update-dialog h2{font-size:28px}.launcher-update-dialog .primary-action{font-size:18px;padding:15px 8px}}
 
 /* Download panels share the launcher's printed ink and paper treatment. */
-.catalog-fps{background:#71877a}.fps-hero .cover-title>span{font-size:clamp(30px,3.6vw,48px)}.fps-spread .game-details h2{font-size:clamp(32px,3.2vw,45px);line-height:1.2}.fps-hero .testing-stamp{top:25px;right:23px}
+.catalog-fps{background:#71877a}
 .download-progress{--transfer-color:var(--green);border:2px solid var(--ink);background:#eeefe6;box-shadow:3px 3px var(--ink);padding:13px;margin:3px 0 19px;min-width:0}
 .transfer-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.transfer-state{font-size:12px;font-weight:800;display:flex;align-items:center;gap:7px}.transfer-state:before{content:'';width:8px;height:8px;background:var(--transfer-color);border:1px solid var(--ink);flex:none}.transfer-percent{font:800 30px/1 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.06em}.transfer-percent small{font-size:13px;margin-left:3px;letter-spacing:0}
 progress.ink-progress{appearance:none;-webkit-appearance:none;display:block;width:100%;height:20px;padding:3px;border:2px solid var(--ink);border-radius:0;background:var(--paper);overflow:hidden}
@@ -87,9 +87,11 @@ progress.ink-progress::-moz-progress-bar{background:repeating-linear-gradient(11
 .download-progress:not([data-phase="downloading"]):not([data-phase="verifying"]) progress::-webkit-progress-value{animation:none}
 #downloadSummary{padding-top:0}#downloadDescription{font-size:16px;font-weight:800;margin:0 0 17px}#summaryProgress{padding:20px;margin-bottom:20px}#summaryProgress .transfer-percent{font-size:42px}#summaryProgress .transfer-state{font-size:14px}#summaryProgress .transfer-meta{font-size:13px}.download-actions{display:flex;flex-wrap:wrap;gap:12px}.launcher-update-dialog progress.ink-progress{height:23px}.update-percent{font-variant-numeric:tabular-nums;font-weight:800}
 @keyframes transfer-stripes{to{background-position:32px 0}}
-@media(max-width:760px){.transfer-meta{font-size:12px}#summaryProgress{padding:14px}.fps-hero .cover-title>span{font-size:36px}.fps-spread .game-details h2{font-size:40px}}
+@media(max-width:760px){.transfer-meta{font-size:12px}#summaryProgress{padding:14px}}
 
 @media(max-width:760px){nav .nav-item{flex:1;width:auto;padding:8px 4px;gap:4px;white-space:nowrap}nav .nav-badge{margin-left:0;padding:0 4px}}
 
 /* Photorealistic concept art for the Taiwan FPS. */
-.fps-key-art{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:57% center}.fps-hero .fps-key-art{object-position:57% center}
+.fps-key-art{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:57% center}
+
+.library-game-static{cursor:default}.catalog-unavailable{color:var(--muted);text-decoration:none}
