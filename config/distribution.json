@@ -2,5 +2,5 @@
   "gameCatalogUrl": "https://suibian-studio-launcher.netlify.app/desktop-releases/catalog.json",
   "loginUrl": "https://uptocard.netlify.app/desktop-login.html",
   "gameSourceRepository": "https://github.com/ythsc0529/neoncard.git",
-  "gameSourceCommit": "19aa0b018a94f5f2017430623b47fc5689fcd801"
+  "gameSourceCommit": "cf305577f40a335e104b50a95e3bcf6c7d478431"
 }
