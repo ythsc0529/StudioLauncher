@@ -4,7 +4,7 @@ const path = require('node:path');
 const { hashFile } = require('../lib/install-manager.cjs');
 const output = path.resolve(__dirname, '../artifacts');
 const assetDirs = ['css', 'js', 'pic', 'hao_pic', 'item_pic', 'race_pic', 'logo', 'audio'];
-const htmlFiles = ['index', 'game', 'characters', 'missions', 'pass', 'player', 'privacy', 'profile', 'redeem', 'shop', 'story_menu', 'story_runner', 'strategy', 'team', 'trial'].map(name => name + '.html');
+const htmlFiles = ['index', 'balance', 'game', 'characters', 'missions', 'pass', 'player', 'privacy', 'profile', 'redeem', 'shop', 'story_menu', 'story_runner', 'strategy', 'team', 'trial'].map(name => name + '.html');
 async function walk(root, directory) {
     const entries = await fs.readdir(path.join(root, directory), { withFileTypes: true });
     const all = [];
