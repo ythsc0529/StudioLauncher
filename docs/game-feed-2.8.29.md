@@ -1,0 +1,5 @@
+# 霓虹牌遊戲feed 2.8.29
+
+固定來源提交aba6de4ff39df8bfb28d5dd590f2d79345a44863，包含結算檢舉、停權申訴及連線漏收恢復。新版251檔117149705 bytes；保留原3230個舊版／登入資源雜湊，只更新catalog，發布快照共3482檔。production/ready deploy6b23abb1e7c7601430a347e4，草稿6b23ab6d3a173a12c76a21e0已逐檔完整下載驗證。
+
+真正loadCatalog／InstallManager已從正式feed完整下載、啟用並verify，損壞0；使用獨立TEMP，不碰既有安裝與玩家資料。35項啟動器測試通過，runtime維持0.1.6，不重打安裝檔、不改登入服務或官網。
