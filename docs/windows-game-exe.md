@@ -1,4 +1,4 @@
-# Windows 遊戲 EXE（本機測試版，尚未發布）
+# Windows 遊戲 EXE（2.9.0／啟動器0.2.0已發布）
 
 啟動器 0.2.0 支援下載並啟動霓虹牌 NeonCard.exe；Windows 遊戲版號為 2.9.0。這是桌面安裝與啟動架構的大更新，網站／Android 保持 2.8.29，不同步 www 或 Android。遊戲內容取自乾淨的 artifacts/release-2.8.29/source，不帶入工作區未驗收草稿。
 
@@ -12,7 +12,7 @@ npm start -- --game-feed artifacts/game-exe/feed
 
 這會開啟獨立開發資料夾的啟動器與僅供本機的下載服務，下載的是真正 2.9.0 EXE 包。從啟動器登入、安裝，再按開始遊戲；完整漫畫片頭後進遊戲。開發模式不安裝啟動器自身更新，不讀取正式啟動器的玩家資料。關閉啟動器後下載服務結束。不要單獨雙擊 NeonCard.exe，遊戲需要啟動器的一次性登入交接；EXE 也必須與 DLL／resources 等完整套件一起保留。
 
-正式安裝檔仍使用已部署的公開 catalog。目前公開 catalog 尚未切換 EXE；只有安裝新版啟動器不會讓公開下載站自動更新。正式上線須另行發布啟動器、官網下載及遊戲 feed，並依既有發布流程確認。
+正式0.2.0啟動器讀取已部署的 catalog-v2.json，下載2.9.0 EXE。原 catalog.json 保留2.8.29，供尚未更新的舊啟動器使用。GitHub自身更新與官網下載皆已發布，完整證據見 publication-0.2.0.md。
 
 ## 完整性與修復
 
@@ -37,7 +37,7 @@ npm run dist
 npm run build:site -- --game-feed artifacts/game-exe/feed
 ```
 
-artifacts/game-exe/feed 是遊戲實際下載來源；catalog 包含簽章、76 筆檔案清單與完整更新文章。config/windows-game-release.json 是尚無發布日期的重大更新草稿，ui/update-art/2.9.0.svg 是本次原創宣傳圖。正式部署完成後才把確定的臺北發布日期加入 release-history.js；不要把建置時間當發布日。手機 2.8.29 不會收到 Windows 專用 2.9.0 的更新圖或推播。
+artifacts/game-exe/feed 是遊戲實際下載來源；catalog 包含簽章、76 筆檔案清單與完整更新文章。config/windows-game-release.json 是已記錄真實發布日期的重大更新文章，ui/update-art/2.9.0.svg 是本次原創宣傳圖。正式部署完成後才把確定的臺北發布日期加入 release-history.js；不要把建置時間當發布日。手機 2.8.29 不會收到 Windows 專用 2.9.0 的更新圖或推播。
 
 build:site 的 --game-feed 選項保留原始已簽章檔案位元組，且只複製清單白名單。不包含私鑰、指南、來源草稿或玩家資料。正式發布新 catalog 前必須先讓所有新資源可下載，並依既有規範保留舊版本資源，避免仍在下載舊版的玩家遇到缺檔。安裝檔／latest.yml／blockmap 必須來自同一次建置。
 
@@ -58,3 +58,5 @@ build:site 的 --game-feed 選項保留原始已簽章檔案位元組，且只�
 可雙擊本機 artifacts/Test-NeonCard-EXE.cmd 開啟完整真實下載試玩環境；這個腳本依賴本機 checkout 與已建置 feed，不能當成玩家正式安裝程式散布。
 
 2026-12-18 下載頁依 Steam 截圖重排後，本機 0.2.0 安裝檔已再次建置，103082963 bytes；最新大小及雜湊以 artifacts/exe-delivery-verification.json 與 downloads-redesign-verification.json 為準。新版仍未發布，遊戲 2.9.0 套件位元組與既有簽章不變。
+
+後續狀態更新：0.2.0已正式發布；上方「本機／尚未發布」驗證段落為先前建置歷史。最終安裝檔、來源、發布URL與驗證以[正式發布紀錄](publication-0.2.0.md)為準。
