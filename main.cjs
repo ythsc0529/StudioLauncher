@@ -1,5 +1,5 @@
 'use strict';
-const { app, BrowserWindow, protocol, session, ipcMain, dialog, shell, net } = require('electron');
+const { app, BrowserWindow, protocol, session, ipcMain, dialog, shell, net, screen } = require('electron');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const { fileResponse } = require('./lib/protocol-response.cjs');
@@ -13,6 +13,7 @@ const { verifyInstalledPackage } = require('./lib/package-security.cjs');
 const { gameStorage } = require('./lib/game-storage.cjs');
 const { GameSession } = require('./lib/game-session.cjs');
 const { LauncherUpdater } = require('./lib/launcher-updater.cjs');
+const { configureLauncherWindow } = require('./lib/window-layout.cjs');
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'neoncard', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } }]);
 if (!app.requestSingleInstanceLock()) app.quit();
@@ -54,9 +55,10 @@ function harden(window) {
     window.webContents.on('will-navigate', (event, url) => { if (!url.startsWith(origin + '/')) event.preventDefault(); });
     window.webContents.on('will-attach-webview', event => event.preventDefault());
 }
-function makeWindow(title, width, height, { fullscreen = false } = {}) {
-    const window = new BrowserWindow({ title, width, height, fullscreen, minWidth: 860, minHeight: 620, backgroundColor: '#fffdf7', show: false, autoHideMenuBar: true,
+function makeWindow(title, width, height, { fullscreen = false, widescreen = false } = {}) {
+    const window = new BrowserWindow({ title, width, height, fullscreen, useContentSize: widescreen, minWidth: widescreen ? 0 : 860, minHeight: widescreen ? 0 : 620, backgroundColor: '#fffdf7', show: false, autoHideMenuBar: true,
         icon: path.join(__dirname, 'ui/studio.png'), webPreferences: { preload: path.join(__dirname, 'preload.cjs'), partition: sessionPartition, contextIsolation: true, nodeIntegration: false, sandbox: true, webSecurity: true, autoplayPolicy: 'no-user-gesture-required' } });
+    if (widescreen) configureLauncherWindow(window, screen);
     harden(window);
     window.once('ready-to-show', () => window.show());
     const reveal = setTimeout(() => { if (!window.isDestroyed()) window.show(); }, 1500);
@@ -225,7 +227,7 @@ app.whenReady().then(async () => {
     if (library !== settings.library) { settings.library = library; await writeJSON(settingsFile(), settings); }
     createManager();
     await setupProtocol(); setupIPC(); setupLauncherUpdater();
-    launcher = makeWindow('隨便你工作室 · 遊戲啟動器', 1280, 840);
+    launcher = makeWindow('隨便你工作室 · 遊戲啟動器', 1920, 1080, { widescreen: true });
     launcher.on('close', event => { if (isGameRunning() || launching) { event.preventDefault(); launcher.hide(); } else if (manager.controller) { event.preventDefault(); manager.pause(); void dialog.showMessageBox(launcher, { message: '下載已暫停，可以關閉啟動器；下次開啟可繼續。' }); } });
     await launcher.loadURL(origin + '/index.html');
     // Every packaged launch starts blocked, before any player action is accepted.

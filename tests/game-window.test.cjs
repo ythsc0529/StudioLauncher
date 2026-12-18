@@ -37,7 +37,8 @@ test('game starts fullscreen and its exit IPC returns to launcher even during up
     }
     const app = new EventEmitter();
     Object.assign(app, { isPackaged: true, requestSingleInstanceLock: () => true, quit() { assert.fail('exit must not quit launcher'); }, whenReady: () => Promise.resolve(), getPath: () => directory, getVersion: () => '0.1.4' });
-    const electron = { app, BrowserWindow: FakeWindow, protocol: { registerSchemesAsPrivileged() {} }, session: { fromPartition: () => ({ setPermissionRequestHandler() {}, setPermissionCheckHandler() {}, protocol: { handle() {} } }) }, ipcMain: { handle: (name, fn) => ipc.set(name, fn) }, dialog: { showErrorBox: (...args) => assert.fail(args.join(' ')) }, shell: {}, net: {} };
+    require('./window-fixture.cjs').addWindowGeometry(FakeWindow);
+    const electron = { screen: require('./window-fixture.cjs').screen, app, BrowserWindow: FakeWindow, protocol: { registerSchemesAsPrivileged() {} }, session: { fromPartition: () => ({ setPermissionRequestHandler() {}, setPermissionCheckHandler() {}, protocol: { handle() {} } }) }, ipcMain: { handle: (name, fn) => ipc.set(name, fn) }, dialog: { showErrorBox: (...args) => assert.fail(args.join(' ')) }, shell: {}, net: {} };
     vm.runInNewContext(await fs.readFile(path.resolve(__dirname, '../main.cjs'), 'utf8'), {
         require: name => name === 'electron' ? electron : name === 'electron-updater' ? { autoUpdater: updater } : name === './lib/install-manager.cjs' ? { InstallManager: FakeManager } : name === './lib/catalog.cjs' ? { loadCatalog: async () => [expected] } : localRequire(name),
         __dirname: path.resolve(__dirname, '..'), process: { env: {}, resourcesPath: directory }, URL, Response, Headers, setTimeout: () => 0, clearTimeout() {}
@@ -46,6 +47,11 @@ test('game starts fullscreen and its exit IPC returns to launcher even during up
     const launcher = windows[0];
     const event = window => ({ sender: window.webContents, senderFrame: window.webContents.mainFrame });
     assert.equal(launcher.options.fullscreen, false);
+    assert.equal(launcher.options.useContentSize, true);
+    assert.equal(launcher.options.width, 1920);
+    assert.equal(launcher.options.height, 1080);
+    assert.equal(launcher.listenerCount('will-resize'), 1);
+    assert.deepEqual(launcher.contentSize, [1712, 963]);
     await ipc.get('studio:launch')(event(launcher), 'neoncard');
     const game = windows[1];
     assert.equal(game.options.fullscreen, true);

@@ -66,8 +66,9 @@ test('desktop protocol enables streamed audio, preserves ranges, and permits onl
     }
     const app = new EventEmitter();
     Object.assign(app, { isPackaged: true, requestSingleInstanceLock: () => true, whenReady: () => Promise.resolve(), getPath: () => directory, getVersion: () => 'fixture', quit() {} });
+    require('./window-fixture.cjs').addWindowGeometry(Window);
     const electron = {
-        app, BrowserWindow: Window, protocol: { registerSchemesAsPrivileged(value) { schemes = value; } },
+        screen: require('./window-fixture.cjs').screen, app, BrowserWindow: Window, protocol: { registerSchemesAsPrivileged(value) { schemes = value; } },
         session: { fromPartition: () => ({ setPermissionRequestHandler() {}, setPermissionCheckHandler() {}, protocol: { handle(_scheme, fn) { handler = fn; } } }) },
         ipcMain: { handle() {} }, dialog: { showErrorBox: (...args) => assert.fail(args.join(' ')) }, shell: {},
         net: { fetch: async (url, options) => { requests.push({ url, options }); return new Response('mp3', { status: 206, headers: { 'Content-Type': 'audio/mpeg', 'Content-Range': 'bytes 10-12/50', 'Content-Length': '3' } }); } }

@@ -34,7 +34,8 @@ test('the real main entry checks on every packaged startup and rejects bypasses 
     }
     const app = new EventEmitter();
     Object.assign(app, { isPackaged: true, requestSingleInstanceLock: () => true, quit() {}, whenReady: () => Promise.resolve(), getPath: () => directory, getVersion: () => '0.1.3' });
-    const electron = { app, BrowserWindow: FakeWindow, protocol: { registerSchemesAsPrivileged() {} }, session: { fromPartition: () => ({ setPermissionRequestHandler() {}, setPermissionCheckHandler() {}, protocol: { handle() {} } }) }, ipcMain: { handle: (name, callback) => ipc.set(name, callback) }, dialog: { showErrorBox: (...args) => assert.fail(args.join(' ')) }, shell: {}, net: {} };
+    require('./window-fixture.cjs').addWindowGeometry(FakeWindow);
+    const electron = { screen: require('./window-fixture.cjs').screen, app, BrowserWindow: FakeWindow, protocol: { registerSchemesAsPrivileged() {} }, session: { fromPartition: () => ({ setPermissionRequestHandler() {}, setPermissionCheckHandler() {}, protocol: { handle() {} } }) }, ipcMain: { handle: (name, callback) => ipc.set(name, callback) }, dialog: { showErrorBox: (...args) => assert.fail(args.join(' ')) }, shell: {}, net: {} };
     const code = await fs.readFile(path.resolve(__dirname, '../main.cjs'), 'utf8');
     vm.runInNewContext(code, {
         require: name => name === 'electron' ? electron : name === 'electron-updater' ? { autoUpdater: updater } : name === './lib/install-manager.cjs' ? { InstallManager: FakeManager } : name === './lib/catalog.cjs' ? { loadCatalog: async () => [] } : localRequire(name),
