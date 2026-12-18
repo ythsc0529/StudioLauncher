@@ -11,7 +11,9 @@ const localRequire = createRequire(path.resolve(__dirname, '../main.cjs'));
 test('game starts fullscreen and its exit IPC returns to launcher even during update checks', async t => {
     const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'uptoyou-game-window-'));
     t.after(() => fs.rm(directory, { recursive: true, force: true }));
-    await fs.writeFile(path.join(directory, 'index.html'), '<!doctype html>');
+    const gameRoot=path.join(directory,'game');await fs.mkdir(gameRoot);
+    await fs.writeFile(path.join(gameRoot,'index.html'),'<!doctype html>');
+    const expected={id:'neoncard',version:'2.8.13',entry:'index.html',files:[{path:'index.html',size:15,sha256:require('node:crypto').createHash('sha256').update('<!doctype html>').digest('hex')}]};
     let started;
     const ready = new Promise(resolve => { started = resolve; });
     const updater = new EventEmitter();
@@ -29,14 +31,15 @@ test('game starts fullscreen and its exit IPC returns to launcher even during up
         close() { this.destroyed = true; this.emit('closed'); }
     }
     class FakeManager extends EventEmitter {
+        constructor(){super();this.root=directory;}
         async installed() { return { id: 'neoncard', version: '2.8.13', entry: 'index.html' }; }
-        async activate() {} versionRoot() { return directory; } pause() {}
+        async activate() {} versionRoot() { return gameRoot; } pause() {}
     }
     const app = new EventEmitter();
     Object.assign(app, { isPackaged: true, requestSingleInstanceLock: () => true, quit() { assert.fail('exit must not quit launcher'); }, whenReady: () => Promise.resolve(), getPath: () => directory, getVersion: () => '0.1.4' });
     const electron = { app, BrowserWindow: FakeWindow, protocol: { registerSchemesAsPrivileged() {} }, session: { fromPartition: () => ({ setPermissionRequestHandler() {}, setPermissionCheckHandler() {}, protocol: { handle() {} } }) }, ipcMain: { handle: (name, fn) => ipc.set(name, fn) }, dialog: { showErrorBox: (...args) => assert.fail(args.join(' ')) }, shell: {}, net: {} };
     vm.runInNewContext(await fs.readFile(path.resolve(__dirname, '../main.cjs'), 'utf8'), {
-        require: name => name === 'electron' ? electron : name === 'electron-updater' ? { autoUpdater: updater } : name === './lib/install-manager.cjs' ? { InstallManager: FakeManager } : name === './lib/catalog.cjs' ? { loadCatalog: async () => [] } : localRequire(name),
+        require: name => name === 'electron' ? electron : name === 'electron-updater' ? { autoUpdater: updater } : name === './lib/install-manager.cjs' ? { InstallManager: FakeManager } : name === './lib/catalog.cjs' ? { loadCatalog: async () => [expected] } : localRequire(name),
         __dirname: path.resolve(__dirname, '..'), process: { env: {}, resourcesPath: directory }, URL, Response, Headers, setTimeout: () => 0, clearTimeout() {}
     });
     await ready;

@@ -1,6 +1,7 @@
 'use strict';
 const fs = require('node:fs/promises');
 const path = require('node:path');
+const releaseHistory = require('../ui/release-history.js');
 const { hashFile } = require('../lib/install-manager.cjs');
 const output = path.resolve(__dirname, '../artifacts');
 const assetDirs = ['css', 'js', 'pic', 'hao_pic', 'item_pic', 'race_pic', 'logo', 'audio'];
@@ -31,7 +32,7 @@ async function buildGame(sourceRoot) {
         await fs.copyFile(source, target);
         entries.push({ path: file, size: (await fs.stat(target)).size, sha256: await hashFile(target), url: `neoncard/${version.version}/${file.split('/').map(encodeURIComponent).join('/')}` });
     }
-    const catalog = { schema: 1, games: [{ id: 'neoncard', title: '霓虹牌', version: version.version, entry: 'index.html', notes: version.notes || [], files: entries }] };
+    const catalog = { schema: 1, games: [{ id: 'neoncard', title: '霓虹牌', version: version.version, entry: 'index.html', notes: version.notes || [], history: releaseHistory.normalize(releaseHistory.releases).filter(item=>releaseHistory.compareVersions(item.version,version.version)<=0), files: entries }] };
     await fs.writeFile(path.join(output, 'feed/catalog.json'), JSON.stringify(catalog));
     console.log(`遊戲下載包 ${version.version}: ${entries.length} 個檔案，${(entries.reduce((n, f) => n + f.size, 0) / 1024 ** 2).toFixed(1)} MiB`);
     return catalog;

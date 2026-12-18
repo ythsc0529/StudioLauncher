@@ -10,14 +10,17 @@ const { prepareRuntime } = require('./prepare-runtime.cjs');
     await prepareRuntime();
     const index = process.argv.indexOf('--source');
     const source = index >= 0 ? process.argv[index + 1] : process.env.NEONCARD_SOURCE;
-    if (!source) {
+    const feedIndex=process.argv.indexOf('--game-feed');
+    const gameFeed=feedIndex>=0?process.argv[feedIndex+1]:null;
+    if (!source && !gameFeed) {
         const env = { ...process.env }; delete env.ELECTRON_RUN_AS_NODE;
         const child = spawn(require('electron'), [path.resolve(__dirname, '..')], { env, stdio: 'inherit', windowsHide: true });
         child.on('exit', code => process.exitCode = code || 0);
         return;
     }
-    await buildGame(source);
-    const feed = path.resolve(__dirname, '../artifacts/feed');
+    if(!gameFeed)await buildGame(source);
+    const feed = gameFeed?path.resolve(gameFeed):path.resolve(__dirname, '../artifacts/feed');
+    require('../lib/catalog.cjs').validateCatalog(JSON.parse(fs.readFileSync(path.join(feed,'catalog.json'),'utf8')),'http://127.0.0.1/catalog.json',true);
     const server = http.createServer((req, res) => {
         try {
             const file = inside(feed, decodeURIComponent(new URL(req.url, 'http://127.0.0.1').pathname.slice(1)));

@@ -9,6 +9,9 @@ const { inside, writeJSON } = require('./lib/paths.cjs');
 const { browserLogin } = require('./lib/oauth.cjs');
 const distribution = require('./config/distribution.json');
 const { sessionPartition, libraryFolder, migrateSession, migrateLibrary } = require('./lib/branding.cjs');
+const { verifyInstalledPackage } = require('./lib/package-security.cjs');
+const { gameStorage } = require('./lib/game-storage.cjs');
+const { GameSession } = require('./lib/game-session.cjs');
 const { LauncherUpdater } = require('./lib/launcher-updater.cjs');
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'neoncard', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } }]);
@@ -16,7 +19,8 @@ if (!app.requestSingleInstanceLock()) app.quit();
 const origin = 'neoncard://studio';
 let launcher, gameWindow, manager, settings, catalog = [], catalogError = '', checking = null, login = null;
 let launcherUpdates;
-let launching = null;
+let launching = null, gameProcess = null, integrity = {phase:'unchecked',damaged:0};
+const isGameRunning = () => !!gameWindow && !gameWindow.isDestroyed() || !!gameProcess?.running;
 const development = !app.isPackaged;
 if (development) app.setPath('userData', path.join(__dirname, '.dev-data'));
 const feedURL = development && process.env.STUDIO_DEV_FEED || distribution.gameCatalogUrl;
@@ -27,11 +31,11 @@ const runtime = name => app.isPackaged ? path.join(process.resourcesPath, 'runti
 async function state() {
     const installed = await manager.installed('neoncard');
     return { launcherVersion: app.getVersion(), library: settings.library, development, catalogError, checking: !!checking,
-        games: catalog.map(({ files, ...game }) => game), installed: installed && { id: installed.id, version: installed.version },
-        progress: manager.progress, running: !!gameWindow && !gameWindow.isDestroyed(), launcherUpdate: launcherUpdates.snapshot() };
+        games: catalog.map(({ files, ...game }) => game), installed: installed && { id: installed.id, version: installed.version, format:installed.format },
+        progress: manager.progress, running: isGameRunning(), integrity, launching:!!launching, launcherUpdate: launcherUpdates.snapshot() };
 }
 async function broadcast() { if (launcher && !launcher.isDestroyed()) launcher.webContents.send('studio:state-changed', await state()); }
-function createManager() { manager = new InstallManager(settings.library); let last = 0; manager.on('progress', progress => { if (Date.now() - last > 150 || progress.phase !== 'downloading') { last = Date.now(); void broadcast(); } }); }
+function createManager() { manager = new InstallManager(settings.library); let last = 0; manager.on('progress', progress => { if(progress.phase==='ready') integrity={phase:'unchecked',damaged:0}; if(progress.phase==='error'&&integrity.phase==='repairing')integrity.phase='repair-required'; if (Date.now() - last > 150 || progress.phase !== 'downloading') { last = Date.now(); void broadcast(); } }); }
 async function check() {
     if (checking) return checking;
     checking = (async () => {
@@ -77,18 +81,39 @@ function handle(channel, role, callback) {
 }
 function gameFor(id) { const game = catalog.find(game => game.id === id); if (!game || id !== 'neoncard') throw new Error('找不到遊戲，請先檢查更新'); return game; }
 function launch(id) {
-    if (!launching) launching = launchGame(id).finally(() => launching = null);
+    if (!launching) launching = launchGame(id).finally(() => {launching = null;void broadcast();});
     return launching;
 }
 async function launchGame(id) {
     launcherUpdates.assertCurrent();
     if (id !== 'neoncard') throw new Error('找不到遊戲');
+    if(gameProcess?.running){gameProcess.focus();return;}
     if (gameWindow && !gameWindow.isDestroyed()) { gameWindow.show(); gameWindow.focus(); return; }
     if (manager.controller) throw new Error('請先暫停或完成下載');
     await manager.activate(id);
     const installed = await manager.installed(id);
     if (!installed) throw new Error('請先安裝遊戲');
-    await fs.access(inside(manager.versionRoot(installed), installed.entry));
+    integrity={phase:'checking',damaged:0};await broadcast();
+    try {
+        const result=await verifyInstalledPackage(manager,installed,catalog);
+        if(result.damaged.length){integrity={phase:'repair-required',damaged:result.damaged.length};throw Error('遊戲檔案有變更或遺失，請先修復再啟動');}
+        integrity={phase:'ready',damaged:0};
+    } catch(error) {
+        if(integrity.phase!=='repair-required')integrity={phase:'repair-required',damaged:0};
+        await broadcast();throw Error(error.message||'無法驗證遊戲檔案，請修復');
+    }
+    launcherUpdates.assertCurrent();
+    if(installed.format==='win-exe-v1'){
+        const seed=await launcher.webContents.executeJavaScript("(()=>{const user=window.AuthManager?.getCurrentUser();if(!user)throw Error('請先登入');return {user:user.toJSON(),settings:localStorage.getItem('neonCardSettings'),storage:Object.fromEntries(Object.entries(localStorage).filter(([key])=>!(/firebase|token|password|credential|^auth/i.test(key))))};})()");
+        seed.storage=gameStorage(seed.storage);
+        const next=new GameSession();gameProcess=next;
+        next.on('show-launcher',()=>{launcher.show();launcher.focus();});
+        next.on('settings',value=>{if(!launcher.isDestroyed())void launcher.webContents.executeJavaScript('localStorage.setItem("neonCardSettings",'+JSON.stringify(value)+')').catch(()=>{});});
+        next.once('closed',()=>{if(gameProcess===next)gameProcess=null;if(!launcher.isDestroyed()){launcher.show();launcher.focus();}void manager.activate(id).then(broadcast).catch(error=>{catalogError=error.message;void broadcast();});});
+        try {await next.start(inside(manager.versionRoot(installed),installed.entry),{...seed,version:installed.version},{cwd:manager.versionRoot(installed),userData:path.join(app.getPath('userData'),'game-runtime')});}
+        catch(error){next.stop();if(gameProcess===next)gameProcess=null;await broadcast();throw error;}
+        await broadcast();return;
+    }
     launcherUpdates.assertCurrent();
     gameWindow = makeWindow('霓虹牌', 1280, 820, { fullscreen: true });
     gameWindow.on('closed', () => {
@@ -103,27 +128,33 @@ function setupIPC() {
     handle('state', 'either', state);
     handle('check', 'launcher', check);
     handle('library', 'launcher', async () => {
-        if (gameWindow || manager.controller || await manager.installed('neoncard')) throw new Error('請在安裝遊戲前選擇位置；變更位置前請先解除安裝');
+        if (isGameRunning() || launching || manager.controller || await manager.installed('neoncard')) throw new Error('請在安裝遊戲前選擇位置；變更位置前請先解除安裝');
         const result = await dialog.showOpenDialog(launcher, { title: '選擇遊戲安裝位置', properties: ['openDirectory', 'createDirectory'] });
         if (!result.canceled) { settings.library = path.join(result.filePaths[0], libraryFolder); await writeJSON(settingsFile(), settings); createManager(); await broadcast(); }
         return state();
     });
     handle('install', 'launcher', async id => {
         const game = gameFor(id);
+        if(launching)throw new Error('正在驗證或啟動遊戲，請稍候');
         if (manager.controller) throw new Error('下載仍在進行');
-        void manager.install(game, { running: () => !!gameWindow }).catch(error => { catalogError = error.message; }).finally(broadcast);
+        if(integrity.phase==='repair-required')integrity={...integrity,phase:'repairing'};
+        void manager.install(game, { running: isGameRunning }).catch(error => { catalogError = error.message; }).finally(broadcast);
         return state();
     });
     handle('pause', 'launcher', async () => { manager.pause(); return state(); });
     handle('launch', 'launcher', launch);
     handle('verify', 'launcher', async id => {
-        if (gameWindow || manager.controller) throw new Error('請先關閉遊戲並暫停下載');
-        const damaged = await manager.verify(id === 'neoncard' ? id : '');
-        if (damaged.length) void manager.install(gameFor(id)).catch(error => { catalogError = error.message; }).finally(broadcast);
-        return { damaged: damaged.length };
+        if(id!=='neoncard'||isGameRunning()||manager.controller||launching)throw new Error('請先關閉遊戲並暫停下載');
+        const installed=await manager.installed(id);if(!installed)throw Error('遊戲尚未安裝');
+        let damaged=[];
+        try{damaged=(await verifyInstalledPackage(manager,installed,catalog)).damaged;}
+        catch{damaged=['發行資訊'];}
+        if(damaged.length){integrity={phase:'repairing',damaged:damaged.length};const game=gameFor(id);void manager.install(game).catch(error=>{catalogError=error.message;}).finally(broadcast);}
+        else integrity={phase:'ready',damaged:0};
+        await broadcast();return {damaged:damaged.length};
     });
     handle('uninstall', 'launcher', async id => {
-        if (id !== 'neoncard' || gameWindow || manager.controller) throw new Error('請先關閉遊戲並暫停下載');
+        if (id !== 'neoncard' || isGameRunning() || launching || manager.controller) throw new Error('請先關閉遊戲並暫停下載');
         const choice = await dialog.showMessageBox(launcher, { type: 'question', title: '解除安裝霓虹牌', message: '移除此電腦的霓虹牌遊戲檔案？', detail: '雲端帳號與遊戲進度會保留。', buttons: ['保留遊戲', '解除安裝'], defaultId: 0, cancelId: 0 });
         if (choice.response === 1) { await manager.uninstall(id); await broadcast(); }
     });
@@ -143,7 +174,7 @@ function setupIPC() {
     });
     handle('update-launcher', 'launcher', () => launcherUpdates.check());
     handle('restart-launcher', 'launcher', () => {
-        return launcherUpdates.install({ running: !!gameWindow, downloading: !!manager.controller });
+        return launcherUpdates.install({ running: isGameRunning(), downloading: !!manager.controller });
     });
 }
 async function setupProtocol() {
@@ -195,7 +226,7 @@ app.whenReady().then(async () => {
     createManager();
     await setupProtocol(); setupIPC(); setupLauncherUpdater();
     launcher = makeWindow('隨便你工作室 · 遊戲啟動器', 1280, 840);
-    launcher.on('close', event => { if (gameWindow) { event.preventDefault(); launcher.hide(); } else if (manager.controller) { event.preventDefault(); manager.pause(); void dialog.showMessageBox(launcher, { message: '下載已暫停，可以關閉啟動器；下次開啟可繼續。' }); } });
+    launcher.on('close', event => { if (isGameRunning() || launching) { event.preventDefault(); launcher.hide(); } else if (manager.controller) { event.preventDefault(); manager.pause(); void dialog.showMessageBox(launcher, { message: '下載已暫停，可以關閉啟動器；下次開啟可繼續。' }); } });
     await launcher.loadURL(origin + '/index.html');
     // Every packaged launch starts blocked, before any player action is accepted.
     void launcherUpdates.check();
@@ -203,4 +234,4 @@ app.whenReady().then(async () => {
 }).catch(error => { dialog.showErrorBox('啟動器無法開啟', error.message); app.quit(); });
 app.on('second-instance', () => { launcher?.show(); launcher?.focus(); });
 app.on('window-all-closed', () => app.quit());
-app.on('before-quit', () => { login?.cancel(); manager?.pause(); });
+app.on('before-quit', () => { login?.cancel(); manager?.pause(); gameProcess?.stop(); });

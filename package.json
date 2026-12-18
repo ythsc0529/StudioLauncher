@@ -1,7 +1,7 @@
 {
   "name": "uptoyou-studio-launcher",
   "productName": "隨便你工作室",
-  "version": "0.1.6",
+  "version": "0.2.0",
   "private": true,
   "description": "隨便你工作室 Windows 遊戲啟動器",
   "author": "隨便你工作室",
@@ -17,7 +17,9 @@
     "prepare:game": "node scripts/build-game.cjs",
     "pack": "node scripts/prepare-runtime.cjs && electron-builder --dir --win --x64 --publish never",
     "dist": "node scripts/prepare-runtime.cjs && electron-builder --win nsis --x64 --publish never",
-    "build:site": "node scripts/build-site.cjs"
+    "build:site": "node scripts/build-site.cjs",
+    "prepare:game-exe": "node scripts/build-game-exe.cjs",
+    "test:game-exe": "node scripts/test-game-exe.cjs"
   },
   "dependencies": {
     "electron-updater": "^6.8.3"
@@ -70,6 +72,13 @@
         "owner": "ythsc0529",
         "repo": "StudioLauncher"
       }
-    ]
+    ],
+    "electronFuses": {
+      "runAsNode": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true
+    }
   }
 }
