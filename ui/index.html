@@ -1,5 +1,6 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>隨便你工作室 · 遊戲啟動器</title><link rel="stylesheet" href="launcher.css"><script src="art.js" defer></script><script src="update-gate.js" defer></script><script src="release-history.js" defer></script><script src="launcher.js" defer></script></head>
+<html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>隨便你工作室 · 遊戲啟動器</title><link rel="stylesheet" href="launcher.css"><script src="art.js" defer></script><script src="update-gate.js" defer></script><script src="release-history.js" defer></script><script src="download-history.js"></script>
+<script src="launcher.js" defer></script></head>
 <body>
 <section class="welcome-screen" id="welcomeScreen" aria-labelledby="welcomeTitle">
   <div class="welcome-art" id="welcomeArt" aria-hidden="true"><span class="welcome-caption">你的下一場冒險，從這裡開始。</span></div>
@@ -117,7 +118,12 @@
 <section class="downloads-overview" aria-label="目前的下載">
   <div class="download-hero-art" data-product-art="storeCover" aria-hidden="true"></div>
   <div class="download-hero-title"><span>NEON CARD</span><h2 id="downloadHeroTitle">霓虹牌</h2><small id="downloadDescription">WINDOWS EDITION</small></div>
-  <div class="network-chart"><span id="downloadChartScale" class="sr-only">0 MB/s</span><svg viewBox="0 0 900 150" preserveAspectRatio="none" role="img" aria-label="近期下載速度走勢"><path class="network-grid" d="M0 30H900M0 75H900M0 120H900"/><path id="downloadChartFill" class="network-fill" d="M900 150Z"/><path id="downloadChartLine" class="network-line" d="M900 145"/></svg></div>
+  <div id="downloadChart" class="network-chart" tabindex="0" role="group" aria-label="近期下載速度歷史圖" aria-describedby="downloadChartHint">
+    <div class="network-chart-heading"><span>下載速度</span><span id="downloadChartScale">等待下載</span></div>
+    <svg viewBox="0 0 900 150" preserveAspectRatio="none" aria-hidden="true"><path class="network-grid" d="M0 25H900M0 86H900M0 149H900"/><path id="downloadChartBars" class="network-bars" d=""/><path id="downloadChartCursor" class="network-cursor" d=""/><circle id="downloadChartPoint" class="network-point" r="4" cx="0" cy="0" visibility="hidden"/></svg>
+    <span id="downloadChartHint" class="network-chart-hint">滑鼠移到圖表查看當時速度 · ← → 切換</span>
+    <div id="downloadChartTooltip" class="network-tooltip" role="tooltip" hidden><strong>霓虹牌</strong><time id="downloadChartTime"></time><span>網路 <b id="downloadChartSpeed"></b></span></div>
+  </div>
   <div class="download-transfer">
     <div class="download-telemetry"><div class="download-content-kind"><span>▤ 遊戲內容</span><small>霓虹牌 / Windows</small></div><dl class="network-stats"><div><dt>網路</dt><dd id="downloadCurrentSpeed">—</dd></div><div><dt>近期最高</dt><dd id="downloadPeakSpeed">—</dd></div><div class="download-file-stat"><dt>檔案驗證</dt><dd id="downloadFileStatus">待下載</dd></div></dl><button class="download-settings" id="downloadSettings" type="button" aria-label="下載設定" title="啟動器設定">⚙</button></div>
     <div class="download-transfer-body" id="summaryProgress" hidden>

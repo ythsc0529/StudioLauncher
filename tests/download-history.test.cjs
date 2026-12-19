@@ -1,0 +1,52 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const History = require('../ui/download-history.js');
+const progress = (completed, speed = 1e6, phase = 'downloading', version = '2.10.0') => ({id:'neoncard',version,completed,speed,phase});
+test('samples retain the actual time and speed, and paused or unrelated renders do not replace history', () => {
+  const history = new History();
+  history.record(progress(1, 12e6), 0, 1000);
+  history.record(progress(2, 20e6), 300, 1300);
+  history.record(progress(2, 20e6), 700, 1700);
+  history.record(progress(2, 0, 'paused'), 800, 1800);
+  history.record(progress(2, 0, 'verifying'), 1100, 2100);
+  assert.deepEqual(history.samples, [{completed:1,speed:12e6,time:1000},{completed:2,speed:20e6,time:1300}]);
+  assert.equal(history.peak,20e6);
+  history.record(progress(3, 5e6), 1500, 2500);
+  assert.equal(history.samples.length,3);
+});
+test('throttles events, bounds history and maps hover positions to the visible sample', () => {
+  const history = new History(3);
+  history.record(progress(1), 0, 1000);
+  history.record(progress(2), 100, 1100);
+  assert.equal(history.samples.length,1);
+  assert.equal(history.indexAt(.1),-2);
+  assert.equal(history.indexAt(1),0);
+  assert.equal(history.indexAt(-.1),-1);
+  history.record(progress(3,2e6),300,1300);
+  history.record(progress(4,3e6),600,1600);
+  history.record(progress(5,4e6),900,1900);
+  assert.deepEqual(history.samples.map(s=>s.completed),[3,4,5]);
+  assert.equal(history.indexAt(0),0);
+  assert.equal(history.indexAt(.5),1);
+  assert.equal(history.indexAt(1),2);
+  assert.equal((history.bars.match(/Z/g)||[]).length,3);
+  assert.ok(!/NaN|Infinity/.test(history.bars));
+});
+test('new version, cleared progress and restarted download discard obsolete samples', () => {
+  const history = new History();
+  history.record(progress(30),0,1000);
+  history.record(progress(1,2e6),300,1300);
+  assert.equal(history.samples.length,1);
+  history.record(progress(1,3e6,'downloading','2.11.0'),600,1600);
+  assert.deepEqual(history.samples.map(s=>s.speed),[3e6]);
+  history.record(null,900,1900);
+  assert.equal(history.samples.length,0);
+  assert.equal(history.indexAt(.5),-1);
+  assert.equal(history.bars,'');
+});
+test('zero, missing and invalid speeds produce safe zero samples', () => {
+  const history = new History();
+  for (const [index,speed] of [0,-5,NaN,Infinity,undefined].entries()) history.record({...progress(index),speed},index*300,1000+index*300);
+  assert.ok(history.samples.every(s=>s.speed===0));
+  assert.ok(!/NaN|Infinity/.test(history.bars));
+});

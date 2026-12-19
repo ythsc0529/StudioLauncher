@@ -2,7 +2,8 @@
     'use strict';
     const $ = id => document.getElementById(id);
     const bridge = window.DesktopBridge;
-    let downloadSamples = [], downloadSampleVersion = null, lastDownloadSample = 0, installPending = false;
+    const downloadHistory = new window.DownloadHistory();
+    let chartPointer = null, chartSampleTime = null, installPending = false;
     let state = null, user = null, toastTimer, loginPending = false, authTimer, unsubscribeAuth;
     function loginMessage(message) { $('loginStatus').textContent = message; $('welcomeStatus').textContent = message; }
     function showAccount(current) {
@@ -45,6 +46,53 @@
         } catch { authError(); }
     }
     const sizes = value => value >= 1024 ** 3 ? (value / 1024 ** 3).toFixed(2) + ' GB' : (value / 1024 ** 2).toFixed(1) + ' MB';
+    function hideChartTooltip() {
+        $('downloadChartTooltip').hidden = true;
+        $('downloadChartCursor').setAttribute('d', '');
+        $('downloadChartPoint').setAttribute('visibility', 'hidden');
+        $('downloadChart').setAttribute('aria-describedby', 'downloadChartHint');
+    }
+    function showChartTooltip() {
+        const samples = downloadHistory.samples;
+        const index = chartPointer !== null ? downloadHistory.indexAt(chartPointer) : samples.findIndex(sample => sample.time === chartSampleTime);
+        if (index < 0 || !samples[index]) { hideChartTooltip(); return; }
+        const sample = samples[index], chart = $('downloadChart'), tooltip = $('downloadChartTooltip');
+        const x = downloadHistory.x(index), y = downloadHistory.y(index);
+        $('downloadChartTime').textContent = new Date(sample.time).toLocaleTimeString('zh-TW', { hour12: false });
+        $('downloadChartTime').dateTime = new Date(sample.time).toISOString();
+        $('downloadChartSpeed').textContent = sizes(sample.speed) + ' / 秒';
+        $('downloadChartCursor').setAttribute('d', 'M' + x + ' 0V150');
+        $('downloadChartPoint').setAttribute('cx', x);
+        $('downloadChartPoint').setAttribute('cy', y);
+        $('downloadChartPoint').setAttribute('visibility', 'visible');
+        tooltip.hidden = false;
+        const overview = chart.parentElement.getBoundingClientRect(), bounds = chart.getBoundingClientRect();
+        tooltip.style.left = Math.max(8, Math.min(overview.right - bounds.left - tooltip.offsetWidth - 12, x / 900 * chart.clientWidth + 16)) + 'px';
+        tooltip.style.top = Math.max(8, Math.min(chart.clientHeight - tooltip.offsetHeight - 8, y / 150 * chart.clientHeight - 12)) + 'px';
+        chart.setAttribute('aria-describedby', 'downloadChartTooltip downloadChartHint');
+    }
+    $('downloadChart').addEventListener('pointermove', event => {
+        const bounds = $('downloadChart').getBoundingClientRect();
+        chartPointer = (event.clientX - bounds.left) / bounds.width; chartSampleTime = null; showChartTooltip();
+    });
+    $('downloadChart').addEventListener('pointerleave', () => {
+        chartPointer = null;
+        if (document.activeElement !== $('downloadChart')) chartSampleTime = null;
+        showChartTooltip();
+    });
+    $('downloadChart').addEventListener('focus', () => { chartSampleTime = downloadHistory.samples.at(-1)?.time; showChartTooltip(); });
+    $('downloadChart').addEventListener('blur', () => { chartSampleTime = null; if (chartPointer === null) hideChartTooltip(); });
+    $('downloadChart').addEventListener('keydown', event => {
+        if (event.key === 'Escape') { chartPointer = null; chartSampleTime = null; hideChartTooltip(); return; }
+        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+        event.preventDefault(); chartPointer = null;
+        const samples = downloadHistory.samples;
+        let index = samples.findIndex(sample => sample.time === chartSampleTime);
+        if (index < 0) index = samples.length - 1;
+        index = event.key === 'Home' ? 0 : event.key === 'End' ? samples.length - 1 : Math.max(0, Math.min(samples.length - 1, index + (event.key === 'ArrowLeft' ? -1 : 1)));
+        chartSampleTime = samples[index]?.time; showChartTooltip();
+    });
+    new ResizeObserver(showChartTooltip).observe($('downloadChart'));
     const newer = (remote, local) => {
         const r = remote.split('.').map(Number), l = local.split('.').map(Number);
         for (let i = 0; i < 3; i++) if (r[i] !== l[i]) return r[i] > l[i];
@@ -305,23 +353,15 @@
         if(checkingFiles)$('downloadVerificationBar').removeAttribute('value');
         else $('downloadVerificationBar').value = verified ? 100 : 0;
         const speed = phase === 'downloading' && Number.isFinite(progress.speed) ? Math.max(0, progress.speed) : 0;
-        const versionKey = progress ? progress.id + ':' + progress.version : null;
-        if (versionKey !== downloadSampleVersion) { downloadSamples = []; lastDownloadSample = 0; downloadSampleVersion = versionKey; }
-        const now = performance.now();
-        if (progress && (!downloadSamples.length || now - lastDownloadSample >= 250 || phase !== 'downloading')) {
-            downloadSamples.push(speed); downloadSamples = downloadSamples.slice(-50); lastDownloadSample = now;
-        }
-        const peak = Math.max(0, ...downloadSamples);
+        downloadHistory.record(progress);
+        const peak = downloadHistory.peak;
         $('downloadCurrentSpeed').textContent = phase === 'downloading' ? sizes(speed) + ' / 秒' : '—';
         $('downloadPeakSpeed').textContent = peak > 0 ? sizes(peak) + ' / 秒' : '—';
         const remaining = speed > 0 && progress?.total > progress.completed ? Math.ceil((progress.total - progress.completed) / speed) : 0;
         $('downloadRemaining').textContent = remaining ? Math.floor(remaining / 60).toString().padStart(2,'0') + ' 分 ' + (remaining % 60).toString().padStart(2,'0') + ' 秒' : phase === 'ready' ? '已完成' : phase === 'verifying' ? '正在驗證' : phase === 'pending' ? '等待套用' : '—';
-        $('downloadChartScale').textContent = sizes(peak) + ' / 秒';
-        const points = downloadSamples.length > 1 ? downloadSamples : downloadSamples.length ? [downloadSamples[0], downloadSamples[0]] : [];
-        const firstX = (50-points.length) / 49 * 900;
-        const line = points.length ? points.map((value, index) => (index ? 'L' : 'M') + ((50-points.length+index) / 49 * 900).toFixed(1) + ' ' + (145 - value / Math.max(1, peak) * 130).toFixed(1)).join(' ') : 'M900 145';
-        $('downloadChartLine').setAttribute('d', line);
-        $('downloadChartFill').setAttribute('d', line + ' L900 150 L'+firstX.toFixed(1)+' 150 Z');
+        $('downloadChartScale').textContent = downloadHistory.samples.length ? sizes(peak) + ' / 秒' : '等待下載';
+        $('downloadChartBars').setAttribute('d', downloadHistory.bars);
+        showChartTooltip();
         $('downloadBottomStatus').textContent = progress ? '霓虹牌 · ' + phaseLabel : '目前沒有下載';
         $('downloadBottomPercent').textContent = progress ? Math.floor(percent) + '%' : '';
         $('downloadBottomBar').value = percent;
@@ -355,6 +395,7 @@
         finally { installPending = false; }
     }
     function view(name) {
+        if (name !== 'downloads') { chartPointer = null; chartSampleTime = null; hideChartTooltip(); }
         $('launcherShell').dataset.view = name;
         for (const key of ['store', 'library', 'neoncard', 'rpg', 'fps', 'downloads', 'settings']) $(key + 'View').hidden = key !== name;
         const section = ['neoncard', 'rpg', 'fps'].includes(name) ? 'store' : name;

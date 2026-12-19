@@ -9,7 +9,7 @@ window.STUDIO_PREVIEW=true;
 (()=>{
  const latest=new URLSearchParams(location.search).get('edition')==='exe'?${JSON.stringify(require('../config/windows-game-release.json'))}:${JSON.stringify(releaseHistory.releases[0])};
  const packageSize=latest.version==='2.9.0'?480092474:126000000;
- const state={launcherVersion:'0.2.0',library:'本機預覽 / 隔離遊戲資料',development:true,catalogError:'',checking:false,launching:false,integrity:{phase:'unchecked',damaged:0},games:[{id:'neoncard',title:'霓虹牌',version:latest.version,size:packageSize,notes:latest.notes,announcement:latest}],installed:null,progress:null,running:false,launcherUpdate:{phase:'current',blocking:false}};
+ const state={launcherVersion:${JSON.stringify(require('../package.json').version)},library:'本機預覽 / 隔離遊戲資料',development:true,catalogError:'',checking:false,launching:false,integrity:{phase:'unchecked',damaged:0},games:[{id:'neoncard',title:'霓虹牌',version:latest.version,size:packageSize,notes:latest.notes,announcement:latest}],installed:null,progress:null,running:false,launcherUpdate:{phase:'current',blocking:false}};
  const updateMode=new URLSearchParams(location.search).get('launcherUpdate');
  if(['checking','downloading','downloaded','error','installing'].includes(updateMode))state.launcherUpdate={phase:updateMode,blocking:true,required:updateMode!=='checking',version:updateMode==='checking'?undefined:'0.1.6',percent:updateMode==='downloading'?42:100,message:'本機預覽：更新連線中斷，請重試。'};
  const mode=new URLSearchParams(location.search).get('state');
@@ -21,9 +21,13 @@ window.STUDIO_PREVIEW=true;
  if(mode==='error')state.catalogError='本機離線情境：更新站暫時無法連接';
  let listener=()=>{},timer,authListener=()=>{},currentUser=null; const authMode=new URLSearchParams(location.search).get('auth')||'first'; if(authMode==='restored')currentUser={uid:'preview-only',displayName:'預覽玩家'};
  const emit=()=>listener(structuredClone(state));
+ if(mode==='downloading'&&new URLSearchParams(location.search).get('chart')==='live'){
+  state.progress.total=8*1024**3;state.progress.completed=state.progress.total*.42;
+  let sample=0;timer=setInterval(()=>{sample++;state.progress.speed=Math.max(0,Math.round((46+25*Math.sin(sample/8)+12*Math.sin(sample/3))*1024**2));state.progress.completed+=state.progress.speed*.3;if(state.progress.completed>=state.progress.total){clearInterval(timer);state.progress.completed=state.progress.total;state.progress.phase='ready';state.installed={id:'neoncard',version:latest.version};}emit()},300);
+ }
  window.DesktopBridge={isDesktop:true,getState:async()=>structuredClone(state),onState(fn){listener=fn;return()=>{}},checkUpdates:async()=>structuredClone(state),
  chooseLibrary:async()=>structuredClone(state),
- install:async()=>{clearInterval(timer);state.progress={id:'neoncard',version:latest.version,phase:'downloading',completed:state.progress?.completed||0,total:packageSize,speed:8500000};timer=setInterval(()=>{state.progress.completed=Math.min(state.progress.total,state.progress.completed+8500000);if(state.progress.completed===state.progress.total){clearInterval(timer);state.progress.phase='ready';state.integrity={phase:'unchecked',damaged:0};state.installed={id:'neoncard',version:latest.version}}emit()},400);emit();return structuredClone(state)},
+ install:async()=>{clearInterval(timer);state.progress={id:'neoncard',version:latest.version,phase:'downloading',completed:state.progress?.completed||0,total:state.progress?.total||packageSize,speed:8500000};timer=setInterval(()=>{state.progress.completed=Math.min(state.progress.total,state.progress.completed+8500000);if(state.progress.completed===state.progress.total){clearInterval(timer);state.progress.phase='ready';state.integrity={phase:'unchecked',damaged:0};state.installed={id:'neoncard',version:latest.version}}emit()},400);emit();return structuredClone(state)},
  pause:async()=>{clearInterval(timer);if(state.progress)state.progress.phase='paused';emit()},
  launch:async()=>{location.href='/preview/launcher-intro.html'+(innerWidth<600?'?mobile':'')},verify:async()=>{if(state.integrity.phase==='repair-required'){state.integrity={phase:'repairing',damaged:2};await window.DesktopBridge.install();return {damaged:2}}return {damaged:0}},openFolder:async()=>{},uninstall:async()=>{state.installed=null;state.progress=null;emit()},
  signInWithGoogle:async()=>{throw new Error('此頁為隔離預覽，正式 Google 登入請使用 Windows 啟動器。')},cancelLogin:async()=>{},updateLauncher:async()=>{state.launcherUpdate={phase:'checking',blocking:true};emit();setTimeout(()=>{state.launcherUpdate={phase:'downloading',blocking:true,required:true,version:'0.1.6',percent:0};emit();setTimeout(()=>{state.launcherUpdate={phase:'downloaded',blocking:true,required:true,version:'0.1.6',percent:100};emit()},1400)},500);return structuredClone(state.launcherUpdate)},installLauncherUpdate:async()=>{state.launcherUpdate={phase:'installing',blocking:true,required:true,version:'0.1.6',percent:100};emit();return structuredClone(state.launcherUpdate)}};
@@ -57,7 +61,7 @@ function desktopPreview(req, res, url) {
     if (!url.pathname.startsWith('/desktop-ui/')) return false;
     const file = url.pathname.slice('/desktop-ui/'.length);
     if (/^update-art\/\d+\.\d+\.\d+\.svg$/.test(file)) {res.setHeader('Content-Type','image/svg+xml');res.end(fs.readFileSync(path.join(ui,file)));return true;}
-    if (!/^(?:index\.html|intro\.html|launcher\.css|intro\.css|art\.js|release-history\.js|launcher\.js|update-gate\.js|intro\.js|studio\.png|fps-key-art\.webp)$/.test(file)) { res.writeHead(404);res.end();return true; }
+    if (!/^(?:index\.html|intro\.html|launcher\.css|intro\.css|art\.js|release-history\.js|download-history\.js|launcher\.js|update-gate\.js|intro\.js|studio\.png|fps-key-art\.webp)$/.test(file)) { res.writeHead(404);res.end();return true; }
     res.setHeader('Content-Type',types[path.extname(file)]);res.setHeader('Cache-Control','no-store');
     res.end(file.endsWith('.html')?render(file):fs.readFileSync(path.join(ui,file)));return true;
 }
