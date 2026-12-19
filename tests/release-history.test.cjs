@@ -3,19 +3,19 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const history=require('../ui/release-history.js');
 const {validateCatalog}=require('../lib/catalog.cjs');
-test('Windows history keeps all 17 confirmed releases and excludes the unpublished 2.8.24',()=>{
+test('Windows history keeps all 18 confirmed releases and excludes the unpublished 2.8.24',()=>{
     const records=history.normalize(history.releases);
-    assert.equal(records.length,17);
-    assert.equal(records[0].version,'2.9.0');
-    assert.equal(records[0].date,'2026-12-18');
+    assert.equal(records.length,18);
+    assert.equal(records[0].version,'2.10.0');
+    assert.equal(records[0].date,'2026-12-20');
     assert.equal(records.at(-1).version,'2.8.13');
     assert.ok(!records.some(item=>item.version==='2.8.24'));
     assert.equal(new Set(records.map(item=>item.version)).size,records.length);
 });
 test('remote history rejects impossible dates and deduplicates without losing published fallback records',()=>{
-    const record={version:'2.8.30',date:'2026-12-20',title:'新版',notes:['新功能'],art:'invalid'};
-    const result=history.forGame({version:'2.8.30',notes:['新功能'],history:[{...record,date:'2026-02-30'},record,{...record,title:'duplicate'}]});
-    assert.equal(result.length,18);
+    const record={version:'2.11.0',date:'2026-12-21',title:'新版',notes:['新功能'],art:'invalid'};
+    const result=history.forGame({version:'2.11.0',notes:['新功能'],history:[{...record,date:'2026-02-30'},record,{...record,title:'duplicate'}]});
+    assert.equal(result.length,19);
     assert.equal(result[0].title,'新版');
     assert.equal(result[0].kind,'patch');
     assert.equal(result[0].image,null);
@@ -39,7 +39,7 @@ test('catalog carries bounded publication history and remains compatible with ol
 
 test('only major releases carry validated artwork; patches stay text-only',()=>{
     const records=history.normalize(history.releases);
-    assert.equal(records.filter(item=>item.image).length,5);
+    assert.equal(records.filter(item=>item.image).length,6);
     assert.equal(records.find(item=>item.version==='2.8.28').image,null);
     assert.equal(records.find(item=>item.version==='2.8.27').kind,'major');
     const base={version:'2.9.0',date:'2026-12-20',title:'重大更新',notes:['新模式'],kind:'major'};

@@ -34,6 +34,6 @@ test('noncredential storage keeps settings and bookmarks while excluding authent
  assert.deepEqual(gameStorage({'neonCardSettings':'{}',bookmark:'chapter-three','firebase:authUser:public-key':'secret',refreshToken:'secret',authSession:'secret',password:'secret',tooBig:'x'.repeat(16001),object:{secret:true}}),{neonCardSettings:'{}',bookmark:'chapter-three'});
 });
 test('an undated future major release retains its full article and own poster without inventing a publication date',()=>{
- const {forGame}=require('../ui/release-history.js'),release=require('../config/windows-game-release.json');const item=forGame({version:'2.10.0',notes:release.notes,announcement:release})[0];
- assert.equal(item.date,null);assert.equal(item.kind,'major');assert.equal(item.image,'update-art/2.9.0.svg');assert.equal(item.body.length,4);assert.ok(item.body.flatMap(s=>s.paragraphs).length>=8);
+ const {forGame}=require('../ui/release-history.js'),release=require('../config/windows-game-release.json');const item=forGame({version:'2.11.0',notes:release.notes,announcement:release})[0];
+ assert.equal(item.date,null);assert.equal(item.kind,'major');assert.equal(item.image,release.image);assert.equal(item.body.length,release.body.length);assert.ok(item.body.flatMap(s=>s.paragraphs).length>=8);
 });
