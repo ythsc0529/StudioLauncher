@@ -13,7 +13,7 @@
         if (nextActivity) activity = nextActivity;
         const phase = update.phase;
         const blocked = !!update.blocking;
-        $('launcherUpdateTitle').textContent = ({ checking: '先確認版本，再開戰。', downloading: '新版登場，正在更新。', downloaded: '更新就緒，重新出發。', installing: '正在安裝新版。', error: '更新還差最後一步。' })[phase] || '啟動器版本檢查';
+        $('launcherUpdateTitle').textContent = ({ checking: '正在檢查版本', downloading: '正在下載更新', downloaded: '更新已就緒', installing: '正在安裝新版', error: '無法完成更新' })[phase] || '啟動器版本檢查';
         $('launcherUpdateMessage').textContent = ({ checking: '每次開啟都會自動檢查啟動器版本，請稍候。', downloading: '發現新版啟動器，已開始下載。更新完成前，暫時無法進入遊戲。', downloaded: activity.running ? '請先關閉目前執行中的遊戲，再安裝新版啟動器。' : activity.downloading ? '正在暫停遊戲下載，完成後即可安裝更新。' : '新版已下載並驗證完成。按下按鈕後，啟動器會關閉、安裝更新並重新開啟。', installing: '即將關閉啟動器並安裝更新，完成後會自動重新開啟。', error: update.message })[phase] || '';
         $('launcherUpdateVersion').textContent = update.version ? '新版 v' + update.version : '啟動器更新';
         $('launcherUpdateProgress').hidden = !['downloading', 'downloaded', 'installing'].includes(phase);

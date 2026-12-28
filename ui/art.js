@@ -85,5 +85,8 @@
     function rpgCamp() {
         return svg(`<path d="M0 0H800V450H0Z" fill="#263c3d"/><circle cx="634" cy="88" r="46" fill="#e2d7ae" stroke="none"/><path d="M0 285 133 165 264 267 429 127 623 260 800 170V450H0Z" fill="#445c56"/><path d="M0 347 192 285 416 354 609 267 800 340V450H0Z" fill="#1e302d"/><path d="M513 260 524 148 548 148 548 121 564 121 564 148 587 148 603 260Z" fill="#171f1e"/><path d="M548 219V182Q557 168 568 182V219Z" fill="#efc954"/><path d="M68 390 201 237 340 390Z" fill="#9a9477"/><path d="M201 237 177 390H273Z" fill="#d1c49a"/><path d="M188 390 206 307 240 390Z" fill="#172924"/><path d="M0 415Q400 342 800 415V450H0Z" fill="#5e6752"/><path d="m392 413 92-14m-84-6 76 31" stroke="#372b22" stroke-width="10"/><path d="M406 394Q394 369 421 350L427 317 448 354 469 338Q495 378 464 397Z" fill="#ee533c"/><path d="M426 395Q416 376 441 359Q459 382 451 399Z" fill="#f3c644"/><circle cx="582" cy="318" r="20" fill="#171717"/><path d="M565 336 540 394 603 401 618 359 592 337Z" fill="#ee533c"/><path d="M566 398 556 429M598 398 623 424M569 362 530 375" fill="none" stroke-width="8"/><path d="M94 78h3m89 34h3m121-60h3m83 42h3m99-64h3m218 111h3m-514 28h3" stroke="#fffdf7" stroke-width="4"/>`, '0 0 800 450', '無盡RPG概念插畫：旅人在月色下的營地與篝火旁休息，遠方高塔亮起');
     }
-    window.MangaArt = { standoff, pressure, grip, draw, impact, cover, storeCover, promoClash, promoDeck, promoPanels, rpg, rpgRuins, rpgCamp };
+    function playingCard() {
+        return svg(card(54, 77), '0 0 108 154', '霓虹牌');
+    }
+    window.MangaArt = { playingCard, standoff, pressure, grip, draw, impact, cover, storeCover, promoClash, promoDeck, promoPanels, rpg, rpgRuins, rpgCamp };
 })();
